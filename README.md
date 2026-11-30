@@ -11,9 +11,9 @@ Three tiers, every time you open it:
 
 ```
 Tier 1   What do you want to train?     Strength  |  Cardio
-Tier 2   Which one?                      Lean Bastard · Standardized Strength · None
-                                         Joner Soccer (more cardio later)
-         then week + day (strength)  or  which session (cardio)
+Tier 2   Which coach?                    Joe DeFranco · Pat Flynn · Aleks Salkin · None
+         then which programme            Lean Bastard / Standardized Strength / Inner Circle #106–#123 …
+         then week + day                 (or, under Cardio: Joner Soccer, then which session)
 Tier 3   Add a challenge?                30 Days of Delts · Sleeve Season · None
 ```
 
@@ -68,7 +68,7 @@ exempt from the seven-day storage clearout that hits ordinary tabs.
 ## Updating
 
 **Bump `CACHE` in `sw.js` every time you change `index.html`.** It is currently
-`mf-v11`; make it `mf-v12`, and so on. If you skip this, your phone keeps
+`mf-v15`; make it `mf-v16`, and so on. If you skip this, your phone keeps
 serving the cached old version. After pushing, close the app fully from the app
 switcher and reopen it, twice if needed.
 
@@ -86,16 +86,31 @@ at the top of `index.html`, so a reskin is a CSS job, not a rebuild.
 Everything the app trains is declared in the DATA block near the top of the
 script. Nothing below it knows the names of specific programmes.
 
+**A coach** goes in `COACHES`: `id`, `name`, `short`. Add `series:'Inner
+Circle'` if their programmes come as numbered issues; the heading then reads
+"Which Inner Circle?" rather than "Which programme?".
+
 **A programme** goes in `PROGRAMMES`. Copy the shape of `lean_bastard`:
-`id`, `name`, `by`, `short` (two letters for the row), `wname` (`'Workout'` or
-`'Day'`), `weeks`, `order` (the session letters or numbers), `restMode:'manual'`
-if the author prescribes no rest, and `phases`. A phase has a week range, a
-`warmup` list, and `workouts` keyed by session. A workout is an array of blocks;
+`id`, `name`, `by`, `coach` (a key from `COACHES`), `short` (two letters for the
+row), `wname` (`'Workout'` or `'Day'`), `weeks`, `order` (the session letters or
+numbers), `restMode:'manual'` if the author prescribes no rest, and `phases`.
+The Inner Circle issues (#106–#123) show the compact way to do it: each one is
+an immediately-invoked function that builds the four weeks from a small table,
+using the `IC` helpers declared just above `PROGRAMMES` (`IC.ex`, `IC.sets`,
+`IC.chk`, `IC.one`, `IC.rounds`, `IC.wk`) and the `ICV` map of recurring video
+ids. Each issue has a `title` (the issue's name, shown after the number) and a
+`summary` (the text behind the About tab). A phase has a week range, a
+`warmup` list (or a `warmups` map keyed by session when the warm-up differs by
+day), and `workouts` keyed by session. A block with `clock: 600` gets a
+"Start 10:00 clock" button for timed AMRAP work; log the rounds with a set of
+kind `reps` and `u:'rounds'`. A workout is an array of blocks;
 a block is one screen. A block whose title starts with `Superset`, or carries
 `pair:true`, is rendered round by round.
 
-Set kinds: `wr` weight and reps, `reps`, `time` (a stopwatch, with your best
-above it), `check` (one Confirm button). `{bw:25}` anywhere in a string renders
+Set kinds: `wr` weight and reps, `reps` (give it `u:'rounds'` to relabel the
+field), `time` (a stopwatch, with your best above it), `check` (one Confirm
+button). An exercise's `v` is a YouTube id and opens in the in-app player (add
+`vt: 43` to start 43 seconds in); the Open in YouTube button is the fallback. `{bw:25}` anywhere in a string renders
 as 25% of the bodyweight in Settings.
 
 **A challenge** goes in `CHALLENGES`. It has `days`, a `colour`, a `blocks`
