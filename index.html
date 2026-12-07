@@ -99,12 +99,12 @@ button{ font-family:var(--body); font-size:16px; border:0; background:none; colo
 .t1stack{ display:flex; flex-direction:column; gap:12px; flex:1 1 auto; padding-bottom:calc(var(--safe-b) + 20px); }
 #v-t1 .scroll{ display:flex; flex-direction:column; }
 .big{
-  display:flex; flex-direction:column; justify-content:space-between; width:100%; text-align:left; flex:1 1 0;
-  border:var(--bw) solid var(--line); background:var(--card); padding:20px 20px 18px; min-height:170px;
+  display:flex; flex-direction:column; justify-content:center; width:100%; text-align:left; flex:0 0 auto;
+  border:var(--bw) solid var(--line); background:var(--card); padding:22px 20px; min-height:108px;
   transition:transform .08s;
 }
 .big:active{ transform:scale(.985); }
-.big .foot{ display:flex; justify-content:space-between; align-items:flex-end; margin-top:28px; }
+.big .foot{ display:flex; justify-content:space-between; align-items:center; }
 .big .foot .mk{ font-size:clamp(32px,9vw,40px); }
 .big .foot .arr{ font-size:24px; font-weight:800; }
 .resume{ display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; padding:16px 18px; background:var(--gold); color:var(--ink); }
@@ -181,6 +181,25 @@ button{ font-family:var(--body); font-size:16px; border:0; background:none; colo
 .bar .go.gold{ background:var(--gold); color:var(--ink); border-color:var(--gold); }
 .bar .go.purple{ background:var(--purple); border-color:var(--purple); }
 .bar .go.lime{ background:var(--lime); color:var(--ink); border-color:var(--lime); }
+.bar .go.blue{ background:var(--blue); border-color:var(--blue); }
+.grid.mobgrid{ grid-template-columns:repeat(7,1fr); gap:5px; }
+.mobgrid .tile{ font-size:15px; aspect-ratio:1; border-color:var(--soft); color:var(--soft); background:transparent; }
+.mobgrid .tile.done{ background:var(--blue); border-color:var(--blue); color:#fff; }
+.mobgrid .tile.miss{ border-color:var(--wash); background:var(--wash); color:#B5B5B5; }
+.mobgrid .tile.today{ outline:4px solid var(--gold); outline-offset:-4px; color:var(--ink); }
+.mobgrid .tile.today.done{ color:#fff; }
+.mrow{ display:flex; align-items:center; gap:14px; width:100%; padding:14px 20px; border:0; border-top:var(--bw) solid var(--wash); background:none; text-align:left; color:var(--ink); }
+.mrow .tick{ flex:0 0 44px; height:44px; border:var(--bw) solid var(--line); display:flex; align-items:center; justify-content:center; font-family:var(--disp); font-weight:900; font-size:22px; color:transparent; background:var(--card); }
+.mrow.on .tick{ background:var(--blue); border-color:var(--blue); color:#fff; }
+.mrow .tx{ flex:1; min-width:0; }
+.mrow b{ display:block; font-family:var(--disp); font-weight:800; font-size:17px; letter-spacing:-.01em; line-height:1.1; }
+.mrow.on b{ text-decoration:line-through; text-decoration-thickness:2px; color:var(--mute); }
+.mrow span{ display:block; font-size:13px; color:var(--mute); margin-top:2px; font-weight:600; }
+.mrow .vid{ flex:0 0 auto; padding:7px 10px; font-size:11px; }
+.thought{ margin:14px 20px 0; padding:12px 14px; border-left:4px solid var(--blue); background:var(--card); font-weight:700; font-size:15px; }
+.mobdone{ margin:16px 20px 0; padding:14px 16px; border:var(--bw) solid var(--blue); background:#E9F0FC; font-weight:700; }
+i.mk-mo{ background:var(--blue); }
+.calstats .mo{ border-top:6px solid var(--blue); }
 .bar .go:disabled{ background:var(--wash); color:#aaa; border-color:var(--wash); }
 .bar button:active{ transform:scale(.985); }
 .has-bar .scroll{ padding-bottom:calc(var(--barwrap-h,100px) + 20px); }
@@ -283,6 +302,51 @@ button{ font-family:var(--body); font-size:16px; border:0; background:none; colo
 
 /* ---------- lists / history / settings ---------- */
 .item{ padding:16px 22px; border-top:var(--bw) solid var(--wash); display:flex; gap:14px; align-items:baseline; }
+
+/* ---------- calendar ---------- */
+.histtabs{ display:flex; gap:8px; padding:4px 20px 2px; }
+.calhead{ display:flex; align-items:center; gap:8px; padding:14px 20px 0; }
+.calhead b{ flex:1; text-align:center; font-family:var(--disp); font-weight:900; font-size:22px; letter-spacing:-.02em; }
+.calhead button{ flex:0 0 46px; height:46px; border:var(--bw) solid var(--line); background:var(--card); font-family:var(--disp); font-weight:900; font-size:20px; color:var(--ink); }
+.calhead button:disabled{ border-color:var(--wash); color:var(--soft); }
+.calstats{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:14px 20px 0; }
+.calstats div{ border:var(--bw) solid var(--line); padding:7px 4px 6px 5px; background:var(--card); min-width:0; }
+.calstats b{ display:block; font-family:var(--disp); font-weight:900; font-size:21px; line-height:1; }
+.calstats span{ display:block; margin-top:4px; font-size:8px; font-weight:800; letter-spacing:0; text-transform:uppercase; color:var(--mute); overflow:hidden; text-overflow:clip; white-space:nowrap; }
+.calstats .s{ border-top:6px solid var(--red); } .calstats .c{ border-top:6px solid var(--green); } .calstats .ch{ border-top:6px solid var(--purple); }
+.calwk, .calgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:0 20px; }
+.calwk{ padding-top:16px; padding-bottom:6px; }
+.calwk span{ text-align:center; font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--mute); }
+.calday{ aspect-ratio:1/1.12; min-width:0; border:var(--bw) solid var(--wash); background:var(--card); padding:4px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; text-align:left; color:var(--ink); }
+.calday .n{ font-family:var(--disp); font-weight:800; font-size:14px; line-height:1; padding:1px 2px; }
+.calday .mks{ display:flex; flex-wrap:wrap; gap:2px; }
+.calday .mks i{ display:block; width:9px; height:9px; }
+.calday.has{ border-color:var(--line); }
+.calday.today .n{ background:var(--gold); }
+.calday.fut{ background:transparent; color:var(--soft); }
+.calday.sel{ background:var(--ink); border-color:var(--ink); color:#fff; }
+.calday.sel.today .n{ color:var(--ink); }
+.calday.blank{ visibility:hidden; }
+i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ background:var(--purple); }
+.callegend{ display:flex; flex-wrap:wrap; gap:6px 14px; padding:12px 20px 0; font-size:11px; font-weight:700; color:var(--mute); }
+.callegend span{ display:flex; align-items:center; gap:5px; }
+.callegend i{ display:block; width:10px; height:10px; }
+.calsel{ margin-top:22px; border-top:var(--bw) solid var(--line); }
+.calsel .hd2{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:16px 22px 4px; }
+.calsel .hd2 b{ font-family:var(--disp); font-weight:900; font-size:20px; letter-spacing:-.02em; }
+.item .sw{ flex:0 0 14px; height:14px; align-self:center; }
+.wkstrip{ width:100%; margin:0 0 12px; padding:10px 12px 12px; border:var(--bw) solid var(--line); background:var(--card); text-align:left; color:var(--ink); }
+.wkstrip .top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+.wkstrip .top b{ font-size:12px; font-weight:800; color:var(--ink); }
+.wkstrip .days{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.wkstrip .dd{ border:var(--bw) solid var(--wash); padding:4px 3px 5px; min-height:40px; display:flex; flex-direction:column; justify-content:space-between; }
+.wkstrip .dd.has{ border-color:var(--line); }
+.wkstrip .dd.today .l{ background:var(--gold); }
+.wkstrip .dd.fut{ opacity:.45; }
+.wkstrip .l{ font-size:10px; font-weight:800; letter-spacing:.08em; align-self:flex-start; padding:0 2px; }
+.wkstrip .mks{ display:flex; flex-wrap:wrap; gap:2px; }
+.wkstrip .mks i{ display:block; width:7px; height:7px; }
+.mtypes{ display:flex; gap:8px; }
 .item .d{ font-family:var(--disp); font-weight:900; font-size:17px; min-width:72px; }
 .item .b{ flex:1; }
 .item .b .t{ font-weight:700; }
@@ -327,11 +391,12 @@ button{ font-family:var(--body); font-size:16px; border:0; background:none; colo
     <div class="scroll">
       <div class="topbar"><div class="wm">Michael <em>Fitness</em></div><div class="sp"></div><button id="toMore">More</button></div>
       <div class="hd"><div class="k" style="margin-top:10px;margin-bottom:0">What do you want to train?</div></div>
-      <div class="pad"><div class="daterow" id="dateRow"><div class="k">Logging for</div><input type="date" id="logDate"><div class="mute" id="logDateLab">Today</div></div></div>
+      <div class="pad"><button class="wkstrip" id="wkStrip" aria-label="Open calendar"></button><div class="daterow" id="dateRow"><div class="k">Logging for</div><input type="date" id="logDate"><div class="mute" id="logDateLab">Today</div></div></div>
       <div class="pad t1stack">
         <button class="resume" id="resumeBtn" hidden></button>
-        <button class="big" id="t1-strength"><div class="k">Programmes · Challenges</div><div class="foot"><span class="mk red">Strength</span><span class="arr">→</span></div></button>
-        <button class="big" id="t1-cardio"><div class="k">Joner Soccer</div><div class="foot"><span class="mk green">Cardio</span><span class="arr">→</span></div></button>
+        <button class="big" id="t1-strength"><div class="foot"><span class="mk red">Strength</span><span class="arr">→</span></div></button>
+        <button class="big" id="t1-cardio"><div class="foot"><span class="mk green">Cardio</span><span class="arr">→</span></div></button>
+        <button class="big" id="t1-mob"><div class="foot"><span class="mk blue">Mobility</span><span class="arr">→</span></div></button>
       </div>
     </div>
   </section>
@@ -404,11 +469,22 @@ button{ font-family:var(--body); font-size:16px; border:0; background:none; colo
     </div>
   </section>
 
+  <!-- ========== MOBILITY ========== -->
+  <section class="view has-bar" id="v-mob">
+    <div class="scroll">
+      <div class="topbar"><button data-back>&larr; Back</button><div class="sp"></div></div>
+      <div class="hd"><div class="k" id="mb-k">Mobility</div><div><span class="mk blue" id="mb-h"></span></div><div class="k sub" id="mb-sub"></div></div>
+      <div class="grid mobgrid" id="mb-grid"></div>
+      <div id="mb-wrap"></div>
+    </div>
+    <div class="barwrap"><div class="bar"><button class="back" data-back>Back</button><button class="go blue" id="mb-go">Log it</button></div></div>
+  </section>
+
   <!-- ========== CARDIO LOG ========== -->
   <section class="view has-bar" id="v-jlog">
     <div class="scroll">
       <div class="topbar"><button data-back>&larr; Back</button><div class="sp"></div></div>
-      <div class="hd"><div class="k">Cardio · Joner Soccer</div><div><span class="mk green" id="jl-h"></span></div></div>
+      <div class="hd"><div class="k" id="jl-k">Cardio · Joner Soccer</div><div><span class="mk green" id="jl-h"></span></div></div>
       <div id="jl-wrap"></div>
     </div>
     <div class="barwrap"><div class="bar"><button class="back" data-back>Back</button><button class="go lime" id="jl-go">Log it</button></div></div>
@@ -420,7 +496,7 @@ button{ font-family:var(--body); font-size:16px; border:0; background:none; colo
       <div class="topbar"><button data-back>&larr; Back</button><div class="sp"></div></div>
       <div class="hd"><div><span class="mk ink">More</span></div></div>
       <div class="rows">
-        <button class="rw" id="toHistory"><div class="sq">H</div><div class="tx"><b>History</b><span id="historyMeta"></span></div></button>
+        <button class="rw" id="toHistory"><div class="sq">&#9638;</div><div class="tx"><b>History · calendar</b><span id="historyMeta"></span></div></button>
         <button class="rw" id="toStandards"><div class="sq">S</div><div class="tx"><b>Standards</b><span id="standardsMeta"></span></div></button>
         <button class="rw" id="toVideos"><div class="sq">V</div><div class="tx"><b>Videos</b><span id="videosMeta"></span></div></button>
         <button class="rw" id="toSettings"><div class="sq">&#9881;</div><div class="tx"><b>Settings</b><span id="settingsMeta"></span></div></button>
@@ -491,7 +567,8 @@ var WU3 = [
 var COACHES = {
   defranco: { id:'defranco', name:'Joe DeFranco',  short:'JD' },
   flynn:    { id:'flynn',    name:'Pat Flynn',     short:'PF' },
-  salkin:   { id:'salkin',   name:'Aleks Salkin',  short:'AS', series:'Inner Circle' }
+  salkin:   { id:'salkin',   name:'Aleks Salkin',  short:'AS', series:'Inner Circle' },
+  os:       { id:'os',       name:'Original Strength', short:'OS' }
 };
 
 /* ------------------------------------------------------------------
@@ -529,6 +606,9 @@ var ICV = {
   buCrossCrawl:'ERR9OPRyz3w', hardPushup:'E5MUhi3NpUM', dips:'MeKwQ2RWfHA', sideP:'e8lhtQyWZi0', vmo:'6xKskXoTce8',
   cossack:'OeqRYxD5uOM', crawlDrag:'GAtjF3_ZDzU', stepUp:'TQdk7kyv7dA', oneArmRow:'ob5fRNg3pBQ', ladders:'sHL2O1JW9KA'
 };
+
+/* Original Strength video ids (the OSI PDFs link only the resets video) */
+var OSV = { resets:'oujg2tCi9ho', snatch:'hmQxW4rgST4', revLunge:'-DDToL1z62g' };
 
 var PROGRAMMES = {
 lean_bastard: {
@@ -1908,6 +1988,216 @@ ic123: {
     }
     return [week(1), week(2), week(3), week(4)];
   })()
+},
+/* ------------------------------------------------------------------
+   ORIGINAL STRENGTH (OSI Online)
+   The PDFs carry no per-exercise video links, so demos reuse matching
+   clips from the Inner Circle library (ICV) plus the OSI resets video.
+   ------------------------------------------------------------------ */
+
+os_dyb: {
+  id:'os_dyb', short:'DYB', name:'Design Your Body', title:'Week 1', by:'Original Strength', coach:'os',
+  summary:'Part two of the Your Body Is Awesome series: bodyweight strength across the six human movements (squat, hinge, push, pull, rotate, gait), built on Original Strength resets. Three workouts, each done twice a week (1 Mon/Thu, 2 Tue/Fri, 3 Wed/Sat), 25-45 minutes: press reset first, then rocking and rolling rounds, a 7-minute squat + push-up circuit, 8 minutes of floor get-ups, or single-leg deadlifts with gait bugs and lateral crawls, always finishing with horizontal rows and a high-rep reset. Nasal breathing throughout. Only week 1 of the course is in here.',
+  wname:'Workout', weeks:1, order:['1','2','3'], restMode:'manual',
+  phases:(function(){
+    var ROWS = IC.ex('3','Horizontal Rows',[{l:'',t:'5 reps',k:'reps'}],'If you have nowhere to row, do isometric door-jamb pulls instead: 5 seconds each side for 3 rounds.',ICV.bwRow);
+    var WU = {
+      '1':[ IC.chk('1','Belly Breathing (on belly)','2 min','Nasal breathing.',OSV.resets), IC.chk('2','Head Nods from belly','30 sec','',ICV.neckNods), IC.chk('3','Head Rotations from belly','30 sec'),
+            IC.chk('4','Elbow Rolls','1 min'), IC.chk('5','Windshield Wipers','1 min','',ICV.wiper) ],
+      '2':[ IC.chk('1','Breathing on back · knees bent','2 min','Nasal breathing.',OSV.resets), IC.chk('2','Head Nods on back','30 sec','',ICV.neckNods), IC.chk('3','Head Rotations on back','30 sec'),
+            IC.chk('4','Rocking · feet plantar-flexed','1 min','',ICV.rock), IC.chk('5','Lego Rocking','30 sec each side') ],
+      '3':[ IC.chk('1','Commando Breathing','2 min','Nasal breathing.',OSV.resets), IC.chk('2','Commando Head Nods','30 sec','',ICV.neckNods), IC.chk('3','Commando Head Rotations','30 sec'),
+            IC.chk('4','Egg Rolls','1 min'), IC.chk('5','Rocking Chair Rolls','1 min'), IC.chk('6','Rock in a Circle','2 min','',ICV.rock) ]
+    };
+    var W = {
+      '1':[ { t:'1 · Rocking · 4 rounds', pair:true, restSec:0, rest:'Press reset done. Four rounds of the pair.',
+              ex:[ IC.ex('1A','Rock on Hands and Knees · feet plantar-flexed',IC.sets(4,'1 min','check','Round'),'',ICV.rock),
+                   IC.ex('1B','Elevated Rock on Hands and Feet',IC.sets(4,'1 min','check','Round')) ] },
+            { t:'2 · Squat + push-up · 7 min', clock:420, restSec:0, rest:'Repeat the pair for 7 minutes. Use a doorway or solid object to lower yourself fully into the squat if you need it. Push-ups from the knees are fine, but do what you can from your feet.',
+              ex:[ IC.one('2A','Bodyweight Squats','10 reps','check','',ICV.goblet), IC.one('2B','Push-ups','5 reps','check','',ICV.pushup), IC.rounds(7) ] },
+            { t:'3 · Rows + 4 · Cross-crawls', restSec:0, rest:'',
+              ex:[ ROWS, IC.chk('4','Cross-Crawl Touches','100 total') ] } ],
+      '2':[ { t:'1 · Rolling · 5 rounds', pair:true, restSec:0, rest:'Five rounds of the pair.',
+              ex:[ IC.ex('1A','Windshield Wipers',IC.sets(5,'1 min','check','Round'),'',ICV.wiper),
+                   IC.ex('1B','Frog Roll',IC.sets(5,'1 min','check','Round')) ] },
+            { t:'2 · Get-ups · 8 min', clock:480, restSec:0, rest:'Lie on your back, roll to your belly, then "jump" up. Treat the floor like it is hot. Keep your lips shut.',
+              ex:[ IC.one('2','Get-ups','Total in 8 min','reps') ] },
+            { t:'3 · Rows + 4 · Dead bugs', restSec:0, rest:'',
+              ex:[ ROWS, IC.chk('4','Dead Bugs','100 total (50 per side)','',ICV.deadBug) ] } ],
+      '3':[ { t:'1 · Single-leg deadlift · 5 rounds', pair:true, restSec:0, rest:'Bodyweight staggered-stance OR single-leg deadlifts. Five rounds.',
+              ex:[ IC.ex('1A','BW Single-Leg Deadlift · right',IC.sets(5,'30 sec','check','Round'),'Staggered stance if single leg is too much.',ICV.sldl),
+                   IC.ex('1B','BW Single-Leg Deadlift · left',IC.sets(5,'30 sec','check','Round')) ] },
+            { t:'2 · Gait bug + lateral crawl · 7 rounds', pair:true, restSec:0, rest:'Seven rounds of the pair.',
+              ex:[ IC.ex('2A','Gait Bug',IC.sets(7,'1 min','check','Round'),'',ICV.deadBug),
+                   IC.ex('2B','Lateral Crawl',IC.sets(7,'1 min','check','Round'),'',ICV.crawl) ] },
+            { t:'3 · Rows + 4 · Single-leg rocks', restSec:0, rest:'',
+              ex:[ ROWS, IC.chk('4','Single-Leg Rocks','25 per leg') ] } ]
+    };
+    return [{ n:1, label:'Week 1 · repeat until you have week 2', from:1, to:1, warmup:[], warmups:WU, workouts:W }];
+  })()
+},
+
+os_cp: {
+  id:'os_cp', short:'CP', name:'CrashProof', title:'John Odden', by:'Original Strength', coach:'os',
+  summary:'One month, three 15-20 minute sessions a week, to become more resilient, athletic and harder to break. Every session starts with a 3-5 minute Press Reset, then four short sections done for 2-3 rounds: transitions with rolling/tumbling/reactivity, gait and balance work, one power drill (box landings, power skipping, explosive push-ups, vertical jumps, lateral hops) and one strength move at 8/10 effort (pause goblet squat, reverse or airborne lunge, cossack squat, single-leg RDL). Rest under a minute, pass the talk test, nasal breathing. Weeks 3-4 add tumbling and a bonus die roll; reset for 5 minutes on days off.',
+  wname:'Day', weeks:4, order:['1','2','3'], restMode:'manual',
+  phases:(function(){
+    var WU = [ IC.chk('1','Diaphragm Breathing','20-30 breaths','Press Reset daily: 3-5 min total. Do this on days off too.',OSV.resets),
+               IC.chk('2','Head Nods + Rotations · prone on elbows','10 reps each','',ICV.neckNods), IC.chk('3','Segmental Rolls','3 lower / 3 upper per side','',ICV.segRoll),
+               IC.chk('4','Rocking · dorsi- and plantar-flexed','10 reps each','',ICV.rock), IC.chk('5','Slow Crawling on Knees · all directions','1 min','',ICV.crawl),
+               IC.chk('6','Standing Cross Crawls · slow','10 per side') ];
+    var NOTE = 'Rest under 1 minute. Pass the talk test and keep nasal breathing before the next set. Work at 6-8 out of 10.';
+    function pair(code, label, a, b, rounds){
+      return { t:code+' · '+label+' · '+rounds+' rounds', pair:true, restSec:0, rest:NOTE,
+        ex:[ IC.ex(code+'1',a.n,IC.sets(rounds,a.t,a.k||'check','Round'),a.note,a.v), IC.ex(code+'2',b.n,IC.sets(rounds,b.t,b.k||'check','Round'),b.note,b.v) ] };
+    }
+    function power(x){ return { t:'D · Power', restSec:0, rest:'Explosive but controlled. Stop when the quality drops.', ex:[ IC.ex('D',x.n,IC.sets(x.sets,x.t,x.k||'check'),x.note,x.v) ] }; }
+    function strength(x){ return { t:'E · Strength', restSec:0, rest:'8/10 effort. Log the load (0 for bodyweight).', ex:[ IC.ex('E',x.n,IC.sets(x.sets,x.t,'wr'),x.note,x.v) ] }; }
+    var DIE = { t:'Bonus · roll the dice (optional)', restSec:0, rest:'Only if you have time and feel good. Roll a die or pick the area you need most.',
+      ex:[ IC.ex('?','Die roll',[{l:'',t:'What did you roll? (1-6)',k:'reps',u:'roll'}],
+        '1: rolling patterns 2 min · 2: build an obstacle course and play 5 min · 3: get up / get down without hands as many ways as possible, 5 min · 4: sprint 15-20 m on the minute x 10 from different starts · 5: monkey squat hops and squat walks 2 min · 6: off-the-knees movement flow 5 min.') ] };
+    function wk12(r){ return {
+      '1':[ pair('B','Transitions + RTR',{n:'Rocking to Squat Stands',t:'45 sec'},{n:'Rocking Chair',t:'30 sec'},r),
+            pair('C','Gait + balance',{n:'Marching · forward and backward',t:'45 sec',v:ICV.march},{n:'Slow Cross Crawl with Holds',t:'45 sec'},r),
+            power({n:'2-Leg Landings from a Low Box',t:'5 reps · 12-24 in box',sets:3,note:'Progress to 1 leg if able.'}),
+            strength({n:'Goblet Squat · 5 sec pause',t:'3 reps · 8/10',sets:3,note:'Hold a moderate weight.',v:ICV.goblet}) ],
+      '2':[ pair('B','Transitions + RTR',{n:'Lego Rocking / Single-Leg Walkover Rocking',t:'45 sec · switch legs halfway'},{n:'Egg Rolls',t:'30 sec',note:'Controlled first, then play with speed.'},r),
+            pair('C','Gait + balance',{n:'Slow Axis Crawling · off knees',t:'45+ sec',v:ICV.crawl},{n:'Cross Crawl Lunges · slowly',t:'45 sec'},r),
+            power({n:'Power Skipping',t:'30 sec',sets:3}),
+            strength({n:'Reverse Lunge · slow lowering',t:'Per side · 8/10',sets:3,note:'Goal is 15 slow reps, then add weight.',v:OSV.revLunge}) ],
+      '3':[ pair('B','Transitions + RTR',{n:'Get Up with a Cup of Water',t:'1 per side · slow and smooth'},{n:'Dynamic Rocking · off knees if able',t:'45 sec',v:ICV.rock},r),
+            pair('C','Gait + balance',{n:'Loaded Carry with Marching',t:'45 sec · moderate, awkward load',k:'wr',note:'A sandbag or heavy stone is ideal.',v:ICV.carry},{n:'Single-Leg Deadlift · touch off centre',t:'5 reps · slow hold at end range',v:ICV.sldl},r),
+            power({n:'Push-ups · explosive',t:'5 reps',sets:4,k:'reps',note:'From the ground or a box. Regress to rocking push-ups if needed.',v:ICV.pushup}),
+            strength({n:'Cossack Squat',t:'Per side · 8/10',sets:3,note:'Add weight once you have 8 reps with full range of motion.',v:ICV.cossack}) ]
+    }; }
+    var W34 = {
+      '1':[ pair('B','Transitions + RTR',{n:'Rocking Chair to Roll Over Single-Leg Rock',t:'45 sec · alternate legs'},{n:'Kneeling Forward Roll to Get Up',t:'45 sec'},3),
+            pair('C','Gait + balance',{n:'Marching with Clubs + Head Load',t:'45 sec',note:'Use a sled if you have one.',v:ICV.march},{n:'Slow Eyes-Closed Cross Crawl',t:'45 sec'},3),
+            power({n:'Vertical Jump Repeats',t:'10 jumps · land soft, repeat quickly',sets:3}),
+            strength({n:'Airborne Lunge',t:'5 reps · 8/10',sets:3,note:'Start at the level you can do 8 solid reps at, progress as able.'}), DIE ],
+      '2':[ pair('B','Transitions + RTR',{n:'Table Top to Squat to Plank Walkout',t:'45 sec'},{n:'Single-Leg RDL Balance with Ball Toss/Catch',t:'30 sec per leg'},3),
+            pair('C','Gait + balance',{n:'Fast 4-Way Crawling · square, off knees',t:'60+ sec',note:'Progress to spiderman crawl if able.',v:ICV.crawl},{n:'Cross Crawl Lunges · SLOW',t:'30 sec per side',note:'Progress to 4-5 patterns.'},3),
+            power({n:'Power Skipping',t:'30 sec · 45 sec rest',sets:5,note:'Add backward skipping if able.'}),
+            strength({n:'Single-Leg RDL',t:'10 reps or 30 sec per side',sets:3,note:'Variable, "alive", offset load.',v:ICV.sldl}), DIE ],
+      '3':[ pair('B','Transitions + RTR',{n:'Get Up with Uneven Load / Angles',t:'1-2 per side · faster tempo',k:'wr',note:'8-10 effort level.'},{n:'Backward Rolling to Get Up · many ways',t:'60 sec · alternate shoulders'},3),
+            pair('C','Gait + balance',{n:'Loaded Carry',t:'60 sec · 8/10',k:'wr',note:'Stay smooth, medium speed and step length.',v:ICV.carry},{n:'Loaded Segmental Rolling',t:'60 sec each side · small weight',v:ICV.segRoll},3),
+            power({n:'Lateral Hops with Rolling Transitions',t:'10 total · 5 each way',sets:3,note:'Fast but controlled. Only hop if able.'}),
+            strength({n:'Cossack Squat with Load',t:'5 per side · 8/10',sets:2,note:'Only load if ready, and go lighter.',v:ICV.cossack}), DIE ]
+    };
+    return [ IC.wk(1,'Week 1 · 2 rounds',WU,wk12(2)), IC.wk(2,'Week 2 · 3 rounds',WU,wk12(3)), IC.wk(3,'Week 3 · tumbling',WU,W34), IC.wk(4,'Week 4 · tumbling',WU,W34) ];
+  })()
+},
+
+os_sp: {
+  id:'os_sp', short:'SP', name:'SuperPowered', title:'John Odden', by:'Original Strength', coach:'os',
+  summary:'The follow-on to CrashProof: six weeks (the PDF break-in week 0, then weeks 1-5, shown here as weeks 1-6) of three sessions that add explosive power on top of CrashProof skills. Every day runs warm-up resets, CrashProof skills (rolls, round-the-world get-ups, rocking to squat), a power primer (marching, infinity swings, jump rope), kettlebell power (fast push-ups, two-hand swings, marching to sprints), partner reactivity with ball bounces and med-ball tosses, strength (kickstand deadlifts, backward crawling, high rolls, split squats, lateral drags, odd-object get-ups) and durability (leg curls, band pull-aparts, suitcase carries, rucking). The final week is power combos and re-testing. Keep sessions short, stop when power drops off.',
+  wname:'Day', weeks:6, order:['1','2','3'], restMode:'manual',
+  phases:(function(){
+    var WU = [ IC.chk('1','Breathing','2 min','',OSV.resets), IC.chk('2','Rocking','1 min','Add variations, plus head nods and rotations.',ICV.rock),
+               IC.chk('3','Windshield Wipers','1 min','',ICV.wiper), IC.chk('4','Dead Bugs','1 min','',ICV.deadBug) ];
+    var SKILLS = { t:'A · CrashProof skills · 2 rounds', pair:true, restSec:0, rest:'Rest as needed, up to 1 min between rounds. 7-10 min.',
+      ex:[ IC.ex('A1','Rolls · forward, backward and/or side',IC.sets(2,'45 sec','check','Round')), IC.ex('A2','"Round the World" Get Up',IC.sets(2,'45 sec','check','Round')),
+           IC.ex('A3','Rocking to Squat Stands / Rocking Chair to Squats',IC.sets(2,'45 sec','check','Round'),'',ICV.rock) ] };
+    var PRIMER = { t:'B · Power primer · 2 rounds', pair:true, restSec:0, rest:'Rest as needed between movements and 1 min after each round. Progress when you can keep breathing, rhythm and body position. 6-8 min.',
+      ex:[ IC.ex('B1','Marching',IC.sets(2,'Up to 20 yd / 30 sec','check','Round'),'',ICV.march), IC.ex('B2','Infinity Swings · both directions',IC.sets(2,'Switch after 15 sec','check','Round'),'Start with slow, BIG circles.'),
+           IC.ex('B3','Jump Rope · any style',IC.sets(2,'45 sec','check','Round')) ] };
+    var M = {
+      push:   function(s,r,note){ return {n:'Push-ups'+(note?'':' or Rocking Push-ups'),t:r,sets:s,k:'reps',note:note||'As fast as possible.',v:ICV.pushup}; },
+      swing:  function(s,r,note){ return {n:'2-Hand Swings · single bell',t:r,sets:s,k:'wr',note:note||'As fast as possible. Start around {bw:25}.',v:ICV.powerSwing2}; },
+      sprint: function(s){ return {n:'Marching to Sprint',t:'10-15 yd',sets:s,k:'check'}; }
+    };
+    function kb(c, d, how){ return { t:'C/D · Kettlebell power', restSec:0, rest:how||'Rest 30 sec to 1 min. 8-15 min.',
+      ex:[ IC.ex('C',c.n,IC.sets(c.sets,c.t,c.k),c.note,c.v), IC.ex('D',d.n,IC.sets(d.sets,d.t,d.k),d.note,d.v) ] }; }
+    function kbPair(swSets, spSets){ return { t:'C · Swings to sprints · '+swSets+' rounds', pair:true, restSec:0, rest:'Minimal rest between swings and sprints, 1 min after each series.',
+      ex:[ IC.ex('C1','2-Hand Swings',IC.sets(swSets,'5 reps','wr','Round'),'Start around {bw:25}. Straight into the sprint.',ICV.powerSwing2), IC.ex('C2','Sprint at 80%',IC.sets(spSets,'10-15 yd','check','Round')) ] }; }
+    function partner(n, t, sets, note){ return { t:'Partner reactivity', restSec:0, rest:'Rest as needed, then 1 min after each set. 6-8 min.', ex:[ IC.ex('P',n,IC.sets(sets,t,'check'),note) ] }; }
+    var BOUNCE = partner('Ball Bounce Reactivity','1 min',3);
+    function pass(sets){ return partner('Med Ball / KB Partner Passing','30 sec or 10 reps',sets,'Focus on the swing motion, forward and back.'); }
+    function sideToss(sets, light){ return partner('Med Ball Rotational Side Toss','20 sec or 5 reps each side',sets,'With a partner or into a wall.'+(light?' Very light ball.':'')); }
+    var OHTOSS = partner('Med Ball Overhead Toss (or partner pass)','5 reps (or 30 sec / 10 reps)',3);
+    function tossSprint(sets){ return partner('Med Ball Rotational Side Toss to Sprint','5 reps each side · sprint the opposite way',sets); }
+    function str(list, title){ return { t:'Strength', restSec:0, rest:'Rest up to 2 min between sets. 15-20 min.',
+      ex: list.map(function(x,i){ return IC.ex(x.c||String.fromCharCode(69+i), x.n, IC.sets(x.sets,x.t,x.k||'wr'), x.note, x.v); }) }; }
+    function durPair(curlT, bandT, bandNote){ return { t:'Durability · 2 rounds', pair:true, restSec:0, rest:'Two rounds, minimal rest.',
+      ex:[ IC.ex('F1','Slider Leg Curls / Single-Leg Bridges',IC.sets(2,curlT,'reps','Round'),'',ICV.hamCurl), IC.ex('F2','Walking Band Pull-Aparts',IC.sets(2,bandT,'check','Round'),bandNote,ICV.pullApart) ] }; }
+    function carry(min, load){ return { t:'Durability · suitcase carry', restSec:0, rest:'Cover as much ground as you can without frying yourself. Goal: 500 steps with fewer than 10 switches, switching every 30 sec or less.',
+      ex:[ IC.ex('F','Kettlebell Suitcase Carry',[{l:'',t:min+' min · '+load+' · log bell and steps',k:'wr'}],'',ICV.carry) ] }; }
+    function ruck(min, load){ return { t:'Durability · ruck', restSec:0, rest:'Ideally on uneven ground.',
+      ex:[ IC.chk('F','Rucking',min+' min with '+load) ] }; }
+    var DIE = { t:'Bonus · roll the dice (optional)', restSec:0, rest:'Weeks 3+ only, and only if you feel well recovered and pain free. End of a session or, better, an off day, up to 3x a week.',
+      ex:[ IC.ex('?','Die roll',[{l:'',t:'What did you roll? (1-6)',k:'reps',u:'roll'}],
+        '1: roll once then pop up and sprint 3-5 strides x 4, 2-3 sets · 2: obstacle course 3-5 min, precision jumps · 3: squat mobility complex up to 3 min · 4: lateral ball toss into a sprint · 5: box jumps any way, 5 reps x 2-3 rounds · 6: get up without hands, 5 reps x 2-3.') ] };
+    var LAT = function(sets, t, extra){ return {c:'D1',n:'Lateral Crawling'+(extra?' with KB/harness drag':''),t:t,sets:sets,k:extra?'wr':'check',note:'Each direction per round.',v:ICV.crawl}; };
+    var GETUP = function(sets, note){ return {c:'D2',n:'Get Up with Odd Object on Shoulder',t:'1 per side',sets:sets,note:note}; };
+    function day(kbBlock, partnerBlock, strBlock, durBlock, bonus){ var a=[SKILLS, PRIMER, kbBlock, partnerBlock, strBlock, durBlock]; if(bonus) a.push(DIE); return a; }
+
+    var weeks = [];
+    // Break-in (programme week 0)
+    weeks.push(IC.wk(1,'Week 1 = PDF break-in week (0) · RPE 5-7',WU,{
+      '1': day(kb(M.push(4,'3-10 reps','Work into full speed.'),M.swing(4,'5-10 reps','Work into full speed. Start light.')), BOUNCE,
+               str([{n:'Kickstand Deadlifts',t:'10 reps · light',sets:2},{n:'Backwards Crawling',t:'30 sec',sets:2,k:'check',note:'No extra weight needed, light weight optional.',v:ICV.crawl}]), durPair('15-20 reps','30 sec','Light band.')),
+      '2': day(kb(M.push(4,'3-10 reps','Work to full speed.'),M.swing(4,'5-10 reps','Work to full speed.')), pass(2),
+               str([{n:'High Roll',t:'5-10 per side · no or very light weight',sets:2,note:'Slow and smooth, good separation between upper and lower body.'},{n:'Bulgarian Split Squat / Airborne Lunge',t:'5-10 per side · no or very light weight',sets:2}]), carry(5,'{bw:25}')),
+      '3': day(kb({n:'Swings',t:'5 reps',sets:3,k:'wr',note:'About {bw:25}, minimal rest.',v:ICV.powerSwing2},M.sprint(3)), sideToss(2,true),
+               str([LAT(3,'15 sec each way'),GETUP(3)]), ruck(15,'{bw:10}'))
+    }));
+    weeks.push(IC.wk(2,'Week 2 = PDF week 1',WU,{
+      '1': day(kb(M.push(4,'5 reps'),M.swing(4,'5 reps')), BOUNCE,
+               str([{n:'Kickstand Deadlifts',t:'2 per side',sets:5},{n:'Backwards Crawling · weighted if able',t:'30 sec',sets:2,k:'check',v:ICV.crawl}]), durPair('15-20 reps','30 sec')),
+      '2': day(kb(M.swing(4,'10 reps','Start around {bw:25}.'),M.push(5,'5 reps','Push-ups.')), pass(3),
+               str([{n:'High Roll · very light weight if able',t:'5-10 per side',sets:2,note:'Slow and smooth.'},{n:'Bulgarian Split Squat / Airborne Lunge',t:'5-10 per side · no or very light weight',sets:2}]), carry(5,'{bw:25}')),
+      '3': day(kb({n:'Swings',t:'5 reps',sets:5,k:'wr',note:'About {bw:25}, minimal rest.',v:ICV.powerSwing2},M.sprint(5)), sideToss(2),
+               str([LAT(3,'2 x 15 sec each way',true),GETUP(6,'6 total rounds.')]), ruck(15,'10-20% of bodyweight'))
+    }));
+    weeks.push(IC.wk(3,'Week 3 = PDF week 2',WU,{
+      '1': day(kb(M.push(5,'5 reps'),M.swing(6,'5 reps')), BOUNCE,
+               str([{n:'Kickstand Deadlifts',t:'3 per side · heavier than last week',sets:3},{n:'Backwards Crawling · weighted if able',t:'30 sec',sets:3,k:'check',v:ICV.crawl}]), durPair('15-20 reps','30 sec')),
+      '2': day(kb(M.swing(5,'10 reps','Start around {bw:25}.'),M.push(6,'5 reps','Push-ups.')), pass(3),
+               str([{n:'High Roll · very light weight if able',t:'5-10 per side',sets:2,note:'Slow and smooth.'},{n:'Bulgarian Split Squat / Airborne Lunge',t:'3 per side · add weight',sets:3}]), carry(7,'{bw:25}')),
+      '3': day(kb({n:'Swings',t:'5 reps',sets:6,k:'wr',note:'About {bw:25}, minimal rest.',v:ICV.powerSwing2},M.sprint(6)), sideToss(3),
+               str([LAT(3,'3 x 15 sec each way',true),GETUP(6,'4-6 total rounds.')]), ruck(20,'10-20% of bodyweight'))
+    }));
+    weeks.push(IC.wk(4,'Week 4 = PDF week 3 · bonus die roll',WU,{
+      '1': day(kb(M.push(4,'10 reps','As fast as possible. Advanced: Viking push-press 2 x 10 each side.'),M.swing(8,'5 reps','As fast as possible. Advanced: single-arm snatch 4 x 5 each side.'),'Minimal rest. 1 min after the series.'), BOUNCE,
+               str([{n:'Kickstand Deadlifts',t:'5 per side',sets:2},{n:'Backwards Crawling · heavier if able',t:'30 sec',sets:3,k:'wr',v:ICV.crawl}]), durPair('15-20 reps or 20-30 sec','45 sec'), true),
+      '2': day(kb(M.swing(8,'10 reps','Start around {bw:25}. Advanced: single-arm snatch 4 x 10 each.'),M.push(8,'5 reps','Advanced: single-arm Viking push-press 4 x 5 each.'),'Minimal rest. 1 min after the series.'), OHTOSS,
+               str([{n:'High Roll · light weight if able',t:'5 per side',sets:3,note:'Slow and smooth.'},{n:'Bulgarian Split Squat / Airborne Lunge',t:'5 per side',sets:2}]), carry(10,'{bw:25}'), true),
+      '3': day(kbPair(6,6), tossSprint(4),
+               str([LAT(3,'3 x 15 sec each way · add weight',true),{c:'E',n:'Get Up with Odd Object on Shoulder',t:'1 per side · heavier',sets:4}]), ruck(20,'10-20% of bodyweight'), true)
+    }));
+    weeks.push(IC.wk(5,'Week 5 = PDF week 4 · bonus die roll',WU,{
+      '1': day(kb(M.push(6,'10 reps','As fast as possible. Advanced: Viking push-press 4 x 10 each side.'),M.swing(10,'5 reps','As fast as possible. Advanced: single-arm snatch 5 x 5 each side.'),'Minimal rest. 1 min after the series.'), BOUNCE,
+               str([{n:'Kickstand Deadlifts',t:'3 per side · heavier',sets:3},{n:'Backwards Crawling · weighted if able',t:'30-45 sec',sets:4,k:'wr',v:ICV.crawl}]), durPair('15-20 reps or 20-30 sec','45 sec','Add weight if able.'), true),
+      '2': day(kb(M.swing(8,'10 reps','Start around {bw:25}. Advanced: single-arm snatch 4 x 10 each.'),M.push(10,'5 reps','Advanced: single-arm Viking push-press 4 x 5 each.'),'Minimal rest. 1 min after the series.'), OHTOSS,
+               str([{n:'High Roll · light weight if able',t:'5 per side',sets:4,note:'Slow and smooth.'},{n:'Bulgarian Split Squat / Airborne Lunge',t:'3 per side · add weight',sets:3}]), carry(15,'25-30% of bodyweight, add 2-4 kg if able'), true),
+      '3': day(kbPair(8,8), tossSprint(5),
+               str([LAT(4,'15-30 sec each way, 3 rounds',true),{c:'E',n:'Get Up with Odd Object on Shoulder',t:'1 per side · add speed as able',sets:4}]), ruck('20-30','10-20% of bodyweight'), true)
+    }));
+    function combo(code, name, how){ return { t:'SuperPowered '+name+' · 8 rounds', restSec:0, rest:how,
+      ex:[ IC.ex(code,name,IC.sets(8,'1 round','check','Round')) ] }; }
+    var WRAP = { t:'Durability', restSec:0, rest:'',
+      ex:[ IC.chk('R','Press Reset','At least 5 min'), IC.chk('W','Quick walk','If time allows') ] };
+    weeks.push(IC.wk(6,'Week 6 = PDF week 5 · combos + testing',WU,{
+      '1':[ SKILLS, PRIMER,
+            combo('C1','Combo 1','Swing 3 or snatch 3 (one side per round), then straight into 3 vertical jump repeats. Minimal rest.'),
+            combo('C2','Combo 2','Push-ups or Viking push-press x 3, straight into a med ball toss for distance, then sprint up to 20 yd. Rest 2-3 min and do a reset of your choice between rounds.'),
+            DIE, WRAP ],
+      '2':[ SKILLS, PRIMER,
+            combo('C1','Combo 1','Side med ball toss into a 10-20 yd sprint, then the other direction. Rest 2-3 min, reset of choice.'),
+            combo('C2','Combo 2','Rocking to forward med ball pass to long jump repeats x 5 continuous. Rest 2-3 min, press reset.'),
+            DIE, { t:'Durability', restSec:0, rest:'Get some extra rest: testing day is next.', ex:[ IC.chk('R','Press Reset','At least 5 min'), IC.chk('W','Quick walk','If time allows') ] } ],
+      '3':[ SKILLS, PRIMER,
+            { t:'Testing · the big 3', restSec:0, rest:'Any order. If you took baseline tests, compare. If not, these become your new standards.',
+              ex:[ IC.ex('T1','Forward Ball Toss',[{l:'',t:'Best distance',k:'reps',u:'metres'}]),
+                   IC.ex('T2','Scoop Toss',[{l:'',t:'Best distance',k:'reps',u:'metres'}]),
+                   IC.ex('T3','Litmus Test · sitting-rising',[{l:'',t:'Score out of 10',k:'reps',u:'score'}],'Floor and back up with no hands, knees or arms. Lose a point per touch, half a point per wobble.') ] },
+            { t:'Testing · bonus (optional)', restSec:0, rest:'',
+              ex:[ IC.ex('T4','Swings in 30 sec',[{l:'',t:'Reps',k:'wr'}],'',ICV.powerSwing2),
+                   IC.ex('T5','Push-ups or Viking Push-Presses in 30 sec',[{l:'',t:'Reps',k:'reps'}],'',ICV.pushup),
+                   IC.ex('T6','Vertical Jump',[{l:'',t:'Height',k:'reps',u:'cm'}]) ] } ]
+    }));
+    return weeks;
+  })()
 }
 };
 
@@ -1971,6 +2261,32 @@ var CHALLENGES = {
 };
 
 /* ------------------------------------------------------------------
+   MOBILITY
+   Daily routines that sit outside any workout. Each one runs in rounds
+   of `days` days; every move is a single tick.
+   ------------------------------------------------------------------ */
+var MOBILITY = {
+  os21: {
+    id:'os21', name:"Daily 21's", by:'Original Strength', short:'21', days:21,
+    blurb:'Ten Original Strength movements, 21 of each, every day for 21 days. Finish with a smile.',
+    thoughts:['I am strong. I am enough. I deserve to feel good.','I am powerful. I am energy. I am loved. I can heal.'],
+    moves:[
+      { n:"The Lion's Yawn", t:'21' },
+      { n:'Exaggerated Cross-Crawls', t:'21' },
+      { n:'Infinity Circles', t:'21' },
+      { n:"Baby's Breath", t:'21 breaths', v:OSV.resets },
+      { n:'Head Nods', t:'21', v:ICV.neckNods },
+      { n:'Head Rotations', t:'21' },
+      { n:'Head Nod-Led Rocking', t:'21', v:ICV.rock },
+      { n:'Elbow Rolls and Leg Rolls', t:'21', v:ICV.segRoll },
+      { n:'Rocking Hindu Push-Up', t:'21' },
+      { n:'Up and Overs', t:'21' },
+      { n:'Smile :)', t:'Done' }
+    ]
+  }
+};
+
+/* ------------------------------------------------------------------
    CARDIO
    A course is a numbered set of sessions. You just log which one.
    ------------------------------------------------------------------ */
@@ -1980,7 +2296,10 @@ var CARDIO = {
     courses:{
       pft: { id:'pft', name:'Passing & First Touch', sessions:12 }
     }
-  }
+  },
+  /* A "match" entry has no numbered sessions: each time you log a game or
+     training night, with minutes, score, goals and a note. */
+  brigids: { id:'brigids', name:"St Brigid's Over 40s 7-a-side", short:'7s', colour:'green', kind:'match', types:['Game','Training'] }
 };
 
 </script>
@@ -1989,7 +2308,7 @@ var CARDIO = {
    STORAGE
    ================================================================== */
 var K = { set:'mf.v1.settings', act:'mf.v1.active', ses:'mf.v1.sessions', std:'mf.v1.standards',
-          chal:'mf.v2.challenges', card:'mf.v2.cardio', out:'mf.v1.outbox' };
+          chal:'mf.v2.challenges', card:'mf.v2.cardio', out:'mf.v1.outbox', mob:'mf.v3.mobility', mobd:'mf.v3.mobdraft' };
 
 function load(key, dflt){ try{ var r=localStorage.getItem(key); return r?JSON.parse(r):dflt; }catch(e){ return dflt; } }
 function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ toast('Could not save'); return false; } }
@@ -2010,6 +2329,11 @@ var STD = load(K.std, []);
 var CH  = load(K.chal, {});        // { delts:{start:iso, log:{day:{...}}}, sleeve:{...} }
 var CD  = load(K.card, {});        // { joner:{ pft:{ 1:iso, 2:iso } } }
 var OUT = load(K.out, []);
+var MS  = load(K.mob, {});         // { os21:{ start:iso, log:{ day:iso }, past:[…] } }
+var MD  = load(K.mobd, {});        // today's ticks in progress: { os21:{ date:'yyyy-mm-dd', done:{ idx:true } } }
+// The 21's briefly lived under challenges: carry any start date across.
+if(CH.os21){ if(!MS.os21) MS.os21={ start:CH.os21.start, log:{} }; delete CH.os21; save(K.chal,CH); save(K.mob,MS); }
+if(ACT && ACT.challenges && ACT.challenges.indexOf('os21')>-1){ ACT.challenges=ACT.challenges.filter(function(c){ return c!=='os21'; }); save(K.act,ACT); }
 
 // migrate the old delts store if it exists
 (function(){
@@ -2113,6 +2437,7 @@ function renderT1(){
   di.max=today; di.value=LOGDATE||today;
   $('logDateLab').textContent = LOGDATE ? shortDate(new Date(LOGDATE+'T12:00:00').toISOString())+' · back-dated' : 'Today';
   $('dateRow').classList.toggle('back', !!LOGDATE);
+  renderWeekStrip();
   var rb=$('resumeBtn');
   if(ACT){
     rb.hidden=false;
@@ -2129,6 +2454,7 @@ $('logDate').addEventListener('change', function(){
 });
 $('t1-strength').addEventListener('click', function(){ newPick('strength'); renderT2(); show('t2'); });
 $('t1-cardio').addEventListener('click', function(){ newPick('cardio'); renderT2(); show('t2'); });
+$('t1-mob').addEventListener('click', function(){ newPick('mobility'); PICK.mob=Object.keys(MOBILITY)[0]; renderMob(); show('mob'); });
 $('resumeBtn').addEventListener('click', function(){ if(ACT){ STACK=['t1','session']; show('session'); renderBlock(); keepAwake(); } });
 $('toMore').addEventListener('click', function(){ renderMore(); show('more'); });
 
@@ -2162,8 +2488,16 @@ function renderT2(){
     Object.keys(CARDIO).forEach(function(id){
       var c=CARDIO[id];
       var b=el('button','rw'+(PICK.course&&PICK.course.split('.')[0]===id?' sel':''));
+      var sq=esc(c.short||c.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase());
+      if(c.kind==='match'){
+        var mine=SES.filter(function(s){ return s.kind==='cardio' && s.programme===id; });
+        var last=mine.reduce(function(a,s){ return !a||s.date>a ? s.date : a; }, null);
+        b.innerHTML='<div class="sq">'+sq+'</div><div class="tx"><b>'+esc(c.name)+'</b><span>'+(mine.length?mine.length+' logged · last '+shortDate(last):'Nothing logged yet')+'</span></div>';
+        b.addEventListener('click', function(){ PICK.course=id; PICK.session=null; PICK.match={ type:c.types[0] }; renderT3(); show('t3'); });
+        rows.appendChild(b); return;
+      }
       var done=0; Object.keys(c.courses).forEach(function(cid){ done+=Object.keys((CD[id]||{})[cid]||{}).length; });
-      b.innerHTML='<div class="sq">'+esc(c.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase())+'</div>'+
+      b.innerHTML='<div class="sq">'+sq+'</div>'+
         '<div class="tx"><b>'+esc(c.name)+'</b><span>'+(done?done+' session'+(done>1?'s':'')+' logged':'Not started')+'</span></div>';
       b.addEventListener('click', function(){
         // one course for now: go straight to its grid
@@ -2288,7 +2622,8 @@ function chalToday(id){
   if(d==null) return null;
   var isLift = PICK && PICK.kind==='strength' && PICK.programme && PICK.programme!=='none';
   var ids, label;
-  if(c.byWeekday){ var r=c.byWeekday(pickDate().getDay()); ids=r.ids; label=r.label; }
+  if(c.daily){ ids=c.daily.slice(); label='Every day'; }
+  else if(c.byWeekday){ var r=c.byWeekday(pickDate().getDay()); ids=r.ids; label=r.label; }
   else { ids = isLift ? c.onLift(d) : c.onRest(d); label = isLift ? 'Lifting day' : 'Non-lifting day'; }
   ids = ids.filter(function(k){ var b=c.blocks[k]; return !b.only || b.only(d); });
   return { day:d, ids:ids, label:label };
@@ -2302,14 +2637,19 @@ function renderT3(){
   Object.keys(CHALLENGES).forEach(function(id){
     var c=CHALLENGES[id], t=chalToday(id), on=PICK.challenges.indexOf(id)>-1;
     var b=el('button','rw'+(on?' sel':'')+(t&&!t.ids.length?' dim':''));
-    var sub = !t ? (CH[id]&&CH[id].start ? 'Finished' : 'Not started · tap to begin day 1 today')
+    var sub = !t ? (CH[id]&&CH[id].start ? 'Finished · tap to start again' : 'Not started · tap to begin day 1 today')
             : 'Day '+t.day+' of '+c.days+' · '+t.label.toLowerCase();
-    b.innerHTML='<div class="sq" style="background:var(--'+c.colour+');color:#fff">'+(t?t.day:'30')+'</div><div class="tx"><b>'+esc(c.name)+'</b><span>'+esc(sub)+'</span></div>'+(on?'<div class="chip">Today</div>':'');
+    b.innerHTML='<div class="sq" style="background:var(--'+c.colour+');color:#fff">'+(t?t.day:c.days)+'</div><div class="tx"><b>'+esc(c.name)+'</b><span>'+esc(sub)+'</span></div>'+(on?'<div class="chip">Today</div>':'');
     b.addEventListener('click', function(){
       if(!CH[id]||!CH[id].start){
         if(!confirm('Start '+c.name+' with '+(PICK.date?shortDate(pickIso()):'today')+' as day 1?')) return;
         CH[id]={ start:pickIso(), log:{} }; save(K.chal, CH);
-      } else if(chalDay(id)==null){ toast(c.name+' is complete'); return; }
+      } else if(chalDay(id)==null){
+        var st0=new Date(CH[id].start); st0.setHours(0,0,0,0);
+        if(pickDay0()<st0){ toast(c.name+' had not started by this date'); return; }
+        if(!confirm(c.name+' is finished. Start it again with '+(PICK.date?shortDate(pickIso()):'today')+' as day 1?')) return;
+        var old=CH[id]; CH[id]={ start:pickIso(), log:{}, past:(old.past||[]).concat([{ start:old.start, log:old.log }]) }; save(K.chal, CH);
+      }
       var i=PICK.challenges.indexOf(id); if(i>-1) PICK.challenges.splice(i,1); else PICK.challenges.push(id);
       renderT3();
     });
@@ -2342,8 +2682,11 @@ function chalBlocks(id, pos){
     if(!want) return;
     var sets=[];
     if(b.wr) sets.push({ l:'Load', t:'Dumbbell weight', k:'wr' });
-    sets.push({ l:b.k==='time'?'Hold':'Reps', t:b.k==='time'?'As long as possible':'Total reps', k:b.k });
-    out.push({ c:c.name.split(' ')[0].slice(0,3).toUpperCase(), n:b.n, note:b.t(t.day), sets:sets, chal:id, key:k });
+    if(b.k==='check') sets.push({ l:'', t:b.reps||'Done', k:'check' });
+    else sets.push({ l:b.k==='time'?'Hold':'Reps', t:b.k==='time'?'As long as possible':'Total reps', k:b.k });
+    var x={ c:c.short||c.name.split(' ')[0].slice(0,3).toUpperCase(), n:b.n, note:b.t?b.t(t.day):'', sets:sets, chal:id, key:k };
+    if(b.v) x.v=b.v;
+    out.push(x);
   });
   return out;
 }
@@ -2554,7 +2897,7 @@ function finishSession(){
   (ACT.challenges||[]).forEach(function(id){
     var d=chalDay(id); if(d==null) return;
     CH[id].log[d]=CH[id].log[d]||{};
-    entries.forEach(function(e){ if(e.n) CH[id].log[d][e.n]= e.sec!=null?e.sec : e.reps!=null?e.reps : e.weight; });
+    entries.forEach(function(e){ if(e.n) CH[id].log[d][e.n]= e.sec!=null?e.sec : e.reps!=null?e.reps : e.weight!=null?e.weight : true; });
   });
   save(K.chal, CH);
 
@@ -2572,15 +2915,96 @@ function finishSession(){
 }
 
 /* ==================================================================
+   MOBILITY
+   ================================================================== */
+function mobDay(id, date){            // day number in the current round for a date, null if not started
+  var st=MS[id]; if(!st||!st.start) return null;
+  var a=new Date(st.start); a.setHours(0,0,0,0); var b=new Date(date); b.setHours(0,0,0,0);
+  return Math.floor((b-a)/86400000)+1;
+}
+function mobDoneOn(id, iso){ return SES.some(function(s){
+  var mine = (s.kind==='mobility' && s.programme===id) || (id==='os21' && s.programme==='challenge' && (s.challenges||[]).join()==='os21');
+  return mine && isoDay(new Date(s.date))===iso; }); }
+function mobDraft(id, iso){ var d=MD[id]; if(!d||d.date!==iso){ d=MD[id]={ date:iso, done:{} }; } return d; }
+function renderMob(){
+  var id=PICK.mob, r=MOBILITY[id], iso=isoDay(pickDate()), d=mobDay(id, pickDate());
+  var fresh = d==null || d>r.days;                // logging today starts a new round
+  var day = fresh ? 1 : d;
+  $('mb-k').textContent='Mobility · '+r.by+(PICK.date?' · for '+shortDate(pickIso()):'');
+  $('mb-h').textContent=r.name;
+  var w=$('mb-wrap'); w.innerHTML='';
+  var g=$('mb-grid'); g.innerHTML='';
+  if(d!=null && d<1){
+    $('mb-sub').textContent='Before this round started';
+    w.appendChild(el('div','mobdone','This date is before your current round began on '+shortDate(MS[id].start)+'. Pick a later date to log it.'));
+    $('mb-go').disabled=true; return;
+  }
+  $('mb-sub').textContent = fresh ? (d==null ? 'Logging this starts day 1' : 'Last round finished · logging this starts a new round') : 'Day '+day+' of '+r.days;
+  // the round's tiles
+  var start = fresh ? pickDay0() : (function(){ var a=new Date(MS[id].start); a.setHours(0,0,0,0); return a; })();
+  var todayIso=isoDay(new Date());
+  for(var n=1;n<=r.days;n++){
+    var dd=new Date(start); dd.setDate(start.getDate()+n-1); var di=isoDay(dd);
+    var done = !fresh && mobDoneOn(id, di);
+    var cls='tile'+(done?' done':'')+(n===day?' today':'')+(!done && di<iso ? ' miss':'');
+    g.appendChild(el('div',cls,String(n)));
+  }
+  var doneN=0; if(!fresh) for(var k=1;k<=r.days;k++){ var x=new Date(start); x.setDate(start.getDate()+k-1); if(mobDoneOn(id,isoDay(x))) doneN++; }
+  if(mobDoneOn(id, iso)) w.appendChild(el('div','mobdone','Already logged for '+(PICK.date?shortDate(pickIso()):'today')+'. Logging again adds a second entry.'));
+  if(r.thoughts) w.appendChild(el('div','thought', esc(r.thoughts[0])));
+  var draft=mobDraft(id, iso);
+  r.moves.forEach(function(m, i){
+    var row=el('button','mrow'+(draft.done[i]?' on':''));
+    row.innerHTML='<div class="tick">&#10003;</div><div class="tx"><b>'+esc(m.n)+'</b><span>'+esc(m.t)+'</span></div>';
+    if(m.v){ var a=vidLink(el('a','vid','Demo'), m.v, m.n); a.addEventListener('click', function(e){ e.stopPropagation(); }); row.appendChild(a); }
+    row.addEventListener('click', function(){ draft.done[i]=!draft.done[i]; if(!draft.done[i]) delete draft.done[i]; save(K.mobd, MD); row.classList.toggle('on', !!draft.done[i]); mobGoLabel(); });
+    w.appendChild(row);
+  });
+  if(r.thoughts && r.thoughts[1]) w.appendChild(el('div','thought', esc(r.thoughts[1])));
+  var acts=el('div','rowbtns'), all=el('button','ghost','Tick all');
+  all.addEventListener('click', function(){ r.moves.forEach(function(_,i){ draft.done[i]=true; }); save(K.mobd, MD); renderMob(); });
+  acts.appendChild(all);
+  if(!fresh) acts.appendChild(el('div','mute', doneN+' of '+r.days+' days logged this round'));
+  w.appendChild(acts);
+  $('mb-go').disabled=false; mobGoLabel();
+}
+function mobGoLabel(){
+  var id=PICK.mob, r=MOBILITY[id], draft=mobDraft(id, isoDay(pickDate()));
+  var n=Object.keys(draft.done).length;
+  $('mb-go').textContent = n===r.moves.length ? 'Log it' : 'Log it · '+n+' of '+r.moves.length;
+}
+$('mb-go').addEventListener('click', function(){
+  var id=PICK.mob, r=MOBILITY[id], iso=isoDay(pickDate()), draft=mobDraft(id, iso);
+  var ticked=r.moves.filter(function(_,i){ return draft.done[i]; });
+  if(!ticked.length && !confirm('Nothing ticked. Log the day anyway?')) return;
+  var d=mobDay(id, pickDate());
+  if(d==null || d>r.days){
+    var old=MS[id]; MS[id]={ start:pickIso(), log:{}, past: old ? (old.past||[]).concat([{ start:old.start, log:old.log }]) : [] }; d=1;
+  }
+  MS[id].log[d]=pickIso(); save(K.mob, MS);
+  var record={ id:Date.now(), date:pickIso(), kind:'mobility', programme:id, name:r.name, workout:String(d), week:'', phase:'', challenges:[],
+    entries: ticked.map(function(m){ return { n:m.n, label:m.t, done:true }; }) };
+  SES.push(record); save(K.ses,SES); queueUpload(record);
+  delete MD[id]; save(K.mobd, MD);
+  LOGDATE=null; home(); toast(r.name+' · day '+d+' logged');
+});
+
+/* ==================================================================
    CARDIO LOG
    ================================================================== */
 function renderJLog(){
-  var parts=PICK.course.split('.'), c=CARDIO[parts[0]], course=c.courses[parts[1]];
-  $('jl-h').textContent='Session '+PICK.session;
+  var parts=PICK.course.split('.'), c=CARDIO[parts[0]];
   var w=$('jl-wrap'); w.innerHTML='';
-  var f=el('div','fieldrow'); f.appendChild(el('div','k', course.name));
-  f.appendChild(el('div','mute', 'Logs session '+PICK.session+' of '+course.sessions+' as done '+(PICK.date?'on '+shortDate(pickIso()):'today')+(PICK.challenges.length?', plus '+PICK.challenges.map(function(id){return CHALLENGES[id].name;}).join(' and '):'')+'.'));
-  w.appendChild(f);
+  $('jl-k').textContent='Cardio · '+c.name;
+  var when=(PICK.date?'on '+shortDate(pickIso()):'today')+(PICK.challenges.length?', plus '+PICK.challenges.map(function(id){return CHALLENGES[id].name;}).join(' and '):'');
+  if(c.kind==='match') renderMatchForm(w, c, when);
+  else {
+    var course=c.courses[parts[1]];
+    $('jl-h').textContent='Session '+PICK.session;
+    var f=el('div','fieldrow'); f.appendChild(el('div','k', course.name));
+    f.appendChild(el('div','mute', 'Logs session '+PICK.session+' of '+course.sessions+' as done '+when+'.'));
+    w.appendChild(f);
+  }
   // challenge blocks that apply today get logged inline here
   PICK.challenges.forEach(function(id){
     var t=chalToday(id); if(!t) return;
@@ -2591,8 +3015,32 @@ function renderJLog(){
     ex.forEach(function(x){ w.appendChild(renderEx(x,0)); });
   });
 }
+function renderMatchForm(w, c, when){
+  var M=PICK.match||(PICK.match={ type:c.types[0] });
+  $('jl-h').textContent=M.type;
+  var f0=el('div','fieldrow'); f0.appendChild(el('div','k','What was it?'));
+  var ch=el('div','chips mtypes');
+  c.types.forEach(function(ty){
+    var b=el('button','chip2 wide'+(M.type===ty?' on':''), esc(ty));
+    b.addEventListener('click', function(){ M.type=ty; $('jl-h').textContent=ty; Array.prototype.forEach.call(ch.children,function(n){ n.classList.toggle('on', n===b); }); sc.hidden = ty!=='Game'; });
+    ch.appendChild(b);
+  });
+  f0.appendChild(ch); f0.appendChild(el('div','mute','Logs it as done '+when+'.')); w.appendChild(f0);
+  function field(label, key, type, ph, big){
+    var r=el('div','fieldrow'); r.appendChild(el('div','k',label));
+    var i=document.createElement('input'); i.type=type; if(type==='number'){ i.inputMode='numeric'; } else if(!big) i.className='text';
+    i.placeholder=ph||''; i.value=M[key]==null?'':M[key];
+    i.addEventListener('input', function(){ M[key]=i.value; });
+    r.appendChild(i); w.appendChild(r); return r;
+  }
+  field('Minutes played','min','number','60');
+  var sc=field('Score · us first','score','text','6-4',true); sc.hidden = M.type!=='Game';
+  field('Goals','goals','number','0');
+  field('Notes','notes','text','Optional');
+}
 $('jl-go').addEventListener('click', function(){
   var parts=PICK.course.split('.'), c=CARDIO[parts[0]];
+  if(c.kind==='match'){ logMatch(c); return; }
   CD[parts[0]]=CD[parts[0]]||{}; CD[parts[0]][parts[1]]=CD[parts[0]][parts[1]]||{};
   CD[parts[0]][parts[1]][PICK.session]=pickIso(); save(K.card,CD);
   var entries=[];
@@ -2605,6 +3053,23 @@ $('jl-go').addEventListener('click', function(){
   SES.push(record); save(K.ses,SES); queueUpload(record);
   ACT=null; save(K.act,null); LOGDATE=null; home(); toast('Session '+PICK.session+' logged');
 });
+function logMatch(c){
+  var M=PICK.match||{ type:c.types[0] };
+  var entries=[{ n:M.type, label:'Done', done:true }];
+  var mins=parseFloat(M.min), goals=parseFloat(M.goals);
+  if(!isNaN(mins)) entries.push({ n:'Minutes', label:'Played', sec:Math.round(mins*60) });
+  if(M.type==='Game' && M.score && String(M.score).trim()) entries.push({ n:'Score', label:String(M.score).trim(), done:true });
+  if(!isNaN(goals)) entries.push({ n:'Goals', label:'Scored', reps:goals });
+  if(M.notes && String(M.notes).trim()) entries.push({ n:'Notes', label:String(M.notes).trim(), done:true });
+  var extra=[];
+  if(ACT&&ACT.kind==='cardio'){ for(var k in ACT.data){ var r=ACT.data[k]; if(r&&(r.done||r.sec!=null||r.reps!=null||r.weight!=null)) extra.push(r); } }
+  PICK.challenges.forEach(function(id){ var d=chalDay(id); if(d==null) return; CH[id].log[d]=CH[id].log[d]||{}; extra.forEach(function(e){ if(e.n) CH[id].log[d][e.n]=e.sec!=null?e.sec:e.reps!=null?e.reps:e.weight!=null?e.weight:true; }); });
+  save(K.chal,CH);
+  var record={ id:Date.now(), date:pickIso(), kind:'cardio', programme:c.id, name:c.name, workout:M.type, week:'', phase:'',
+    challenges:PICK.challenges.slice(), entries:entries.concat(extra) };
+  SES.push(record); save(K.ses,SES); queueUpload(record);
+  ACT=null; save(K.act,null); LOGDATE=null; home(); toast(M.type+' logged');
+}
 
 /* ==================================================================
    GOOGLE SHEET SYNC — unchanged from before
@@ -2644,27 +3109,156 @@ function renderMore(){
   $('videosMeta').textContent = videoIndex().length+' demos';
   $('settingsMeta').textContent = S.bodyweight ? S.bodyweight+' '+S.unit+' · '+syncStatus() : 'Set your bodyweight';
 }
-$('toHistory').addEventListener('click', function(){ renderHistory(); show('history'); });
+$('toHistory').addEventListener('click', function(){ CALM=null; CALSEL=null; renderHistory(); show('history'); });
 $('toStandards').addEventListener('click', function(){ renderStandards(); show('standards'); });
 $('toVideos').addEventListener('click', function(){ $('vidSearch').value=''; renderVideos(''); show('videos'); });
 $('toSettings').addEventListener('click', function(){ renderSettings(); show('settings'); });
 $('vidSearch').addEventListener('input', function(){ renderVideos(this.value); });
 
+/* ---------- history: calendar + list ---------- */
+var HMODE='cal', CALM=null, CALSEL=null;
+function sessDay(s){ return isoDay(new Date(s.date)); }
+function sessKinds(s){
+  if(s.kind==='mobility' || (s.programme==='challenge' && (s.challenges||[]).join()==='os21')) return ['mo'];
+  if(s.kind==='cardio') return (s.challenges&&s.challenges.length) ? ['c','ch'] : ['c'];
+  if(s.programme && PROGRAMMES[s.programme]) return (s.challenges&&s.challenges.length) ? ['s','ch'] : ['s'];
+  return ['ch'];
+}
+function sessionTitle(s){
+  if(s.kind==='mobility'){ var r=MOBILITY[s.programme]; return (s.name||'Mobility')+(r?' · Day '+s.workout+' of '+r.days:''); }
+  if(s.kind==='cardio'){
+    var c=CARDIO[String(s.programme||'').split('.')[0]];
+    if(c && c.kind==='match') return c.name+' · '+(s.workout||'Game');
+    return (s.name||'Cardio')+' · Session '+s.workout;
+  }
+  if(s.programme && PROGRAMMES[s.programme]){
+    var p=PROGRAMMES[s.programme], co=COACHES[p.coach];
+    return wlabel(s.workout,s.programme)+' · Week '+s.week+' · '+p.name+(p.title&&co&&co.series?' · '+p.title:'');
+  }
+  return s.name||'Challenge';
+}
+function entryText(e){
+  if(e.n==='Minutes' && e.sec!=null) return Math.round(e.sec/60)+' min';
+  if(e.n==='Score') return 'Score '+e.label;
+  if(e.n==='Notes') return '“'+e.label+'”';
+  if(e.sec!=null) return e.n+' '+fmtTime(e.sec);
+  if(e.weight!=null&&e.reps!=null) return e.n+' '+e.weight+'×'+e.reps;
+  if(e.reps!=null) return e.n+' '+e.reps;
+  return e.n;
+}
+function sessionBits(s, all){
+  if(s.kind==='mobility'){ var r=MOBILITY[s.programme], n0=(s.entries||[]).length; return n0+(r?' of '+r.moves.length:'')+' movements'; }
+  var list=(s.entries||[]).filter(function(e){ return !(s.kind==='cardio' && e.label==='Done'); });
+  var n = all ? list.length : 4;
+  return list.slice(0,n).map(entryText).join(' · ')+(list.length>n?' …':'');
+}
+function histItem(s, swatch){
+  var it=el('div','item');
+  if(swatch){ var k=sessKinds(s)[0]; it.appendChild(el('i','sw mk-'+k)); }
+  else it.appendChild(el('div','d', shortDate(s.date)));
+  var b=el('div','b'); b.appendChild(el('div','t', esc(sessionTitle(s))));
+  var bits=sessionBits(s, swatch); if(bits) b.appendChild(el('div','s', esc(bits)));
+  it.appendChild(b); return it;
+}
 function renderHistory(){
   var w=$('historyWrap'); w.innerHTML='';
+  var tabs=el('div','histtabs');
+  [['cal','Calendar'],['list','List']].forEach(function(m){
+    var b=el('button','chip2 wide'+(HMODE===m[0]?' on':''), m[1]);
+    b.addEventListener('click', function(){ HMODE=m[0]; renderHistory(); });
+    tabs.appendChild(b);
+  });
+  w.appendChild(tabs);
+  if(HMODE==='cal') renderCalendar(w); else renderHistList(w);
+}
+function renderHistList(w){
   if(!SES.length){ var e=el('div','empty'); e.appendChild(el('h3',null,'Nothing logged yet')); w.appendChild(e); return; }
-  for(var i=SES.length-1;i>=0;i--){ (function(s){
-    var it=el('div','item'); it.appendChild(el('div','d', shortDate(s.date)));
-    var b=el('div','b');
-    var title = s.kind==='cardio' ? (s.name||'Cardio')+' · Session '+s.workout
-              : (s.programme&&PROGRAMMES[s.programme] ? wlabel(s.workout,s.programme)+' · Week '+s.week+' · '+PROGRAMMES[s.programme].name : (s.name||'Challenge'));
-    b.appendChild(el('div','t', esc(title)));
-    var bits=(s.entries||[]).slice(0,4).map(function(e){ if(e.sec!=null) return e.n+' '+fmtTime(e.sec); if(e.weight!=null&&e.reps!=null) return e.n+' '+e.weight+'×'+e.reps; if(e.reps!=null) return e.n+' '+e.reps; return e.n; });
-    b.appendChild(el('div','s', esc(bits.join(' · ')+((s.entries||[]).length>4?' …':''))));
-    it.appendChild(b); w.appendChild(it);
-  })(SES[i]); }
+  var sorted=SES.slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.id-a.id; });
+  sorted.forEach(function(s){ w.appendChild(histItem(s,false)); });
   var acts=el('div','rowbtns'); var ex=el('button','ghost','Export CSV'); ex.addEventListener('click',exportCSV); acts.appendChild(ex); w.appendChild(acts);
 }
+function pad2(n){ return (n<10?'0':'')+n; }
+function sessionsByDay(){ var by={}; SES.forEach(function(s){ var d=sessDay(s); (by[d]=by[d]||[]).push(s); }); return by; }
+function marksHtml(list){
+  var out=[]; list.forEach(function(s){ sessKinds(s).forEach(function(k){ out.push('<i class="mk-'+k+'"></i>'); }); });
+  return out.slice(0,6).join('');
+}
+function renderCalendar(w){
+  var now=new Date(), todayIso=isoDay(now);
+  if(!CALM) CALM={ y:now.getFullYear(), m:now.getMonth() };
+  if(!CALSEL) CALSEL=todayIso;
+  var y=CALM.y, m=CALM.m, by=sessionsByDay();
+  var first=new Date(y,m,1), nDays=new Date(y,m+1,0).getDate(), lead=(first.getDay()+6)%7;
+  var ym=y+'-'+pad2(m+1), isNowMonth = y===now.getFullYear() && m===now.getMonth();
+
+  function go(delta){
+    var d=new Date(y, m+delta, 1); CALM={ y:d.getFullYear(), m:d.getMonth() };
+    var key=CALM.y+'-'+pad2(CALM.m+1);
+    if(CALM.y===now.getFullYear() && CALM.m===now.getMonth()) CALSEL=todayIso;
+    else { var act=Object.keys(by).filter(function(k){ return k.slice(0,7)===key; }).sort(); CALSEL = act.length ? act[act.length-1] : key+'-01'; }
+    renderHistory();
+  }
+  var head=el('div','calhead');
+  var pv=el('button',null,'&larr;'); pv.setAttribute('aria-label','Previous month'); pv.addEventListener('click',function(){ go(-1); });
+  var nx=el('button',null,'&rarr;'); nx.setAttribute('aria-label','Next month'); nx.disabled=isNowMonth || first>now; nx.addEventListener('click',function(){ go(1); });
+  head.appendChild(pv); head.appendChild(el('b',null, esc(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})))); head.appendChild(nx);
+  w.appendChild(head);
+
+  // month totals
+  var inMonth=SES.filter(function(s){ return sessDay(s).slice(0,7)===ym; });
+  var days={}, nS=0, nC=0, nCh=0, nMo=0;
+  inMonth.forEach(function(s){ days[sessDay(s)]=1; var k=sessKinds(s); if(k.indexOf('s')>-1) nS++; if(k.indexOf('c')>-1) nC++; if(k.indexOf('ch')>-1) nCh++; if(k.indexOf('mo')>-1) nMo++; });
+  var st=el('div','calstats');
+  st.innerHTML='<div><b>'+Object.keys(days).length+'</b><span>Days</span></div>'+
+    '<div class="s"><b>'+nS+'</b><span>Strength</span></div>'+
+    '<div class="c"><b>'+nC+'</b><span>Cardio</span></div>'+
+    '<div class="mo"><b>'+nMo+'</b><span>Mobility</span></div>'+
+    '<div class="ch"><b>'+nCh+'</b><span>Challenge</span></div>';
+  w.appendChild(st);
+
+  var wk=el('div','calwk'); ['M','T','W','T','F','S','S'].forEach(function(d){ wk.appendChild(el('span',null,d)); }); w.appendChild(wk);
+  var g=el('div','calgrid');
+  for(var i=0;i<lead;i++) g.appendChild(el('div','calday blank'));
+  for(var d=1; d<=nDays; d++){ (function(d){
+    var iso=ym+'-'+pad2(d), list=by[iso]||[], fut=iso>todayIso;
+    var c=el('button','calday'+(list.length?' has':'')+(iso===todayIso?' today':'')+(fut?' fut':'')+(iso===CALSEL?' sel':''));
+    c.innerHTML='<span class="n">'+d+'</span><span class="mks">'+marksHtml(list)+'</span>';
+    c.setAttribute('aria-label', d+(list.length?', '+list.length+' logged':''));
+    if(fut) c.disabled=true; else c.addEventListener('click', function(){ CALSEL=iso; renderHistory(); });
+    g.appendChild(c);
+  })(d); }
+  w.appendChild(g);
+  var lg=el('div','callegend');
+  lg.innerHTML='<span><i class="mk-s"></i>Strength</span><span><i class="mk-c"></i>Cardio</span><span><i class="mk-mo"></i>Mobility</span><span><i class="mk-ch"></i>Challenge</span>';
+  w.appendChild(lg);
+
+  // the selected day
+  var sel=el('div','calsel'), dd=new Date(CALSEL+'T12:00:00');
+  var h=el('div','hd2'); h.appendChild(el('b',null, esc(dd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))));
+  var list=(by[CALSEL]||[]).slice().sort(function(a,b){ return a.id-b.id; });
+  h.appendChild(el('span','k', list.length ? list.length+' logged' : ''));
+  sel.appendChild(h);
+  if(list.length) list.forEach(function(s){ sel.appendChild(histItem(s,true)); });
+  else sel.appendChild(el('div','pad mute', CALSEL>todayIso ? 'That is in the future.' : 'Nothing logged on this day.'));
+  if(CALSEL<=todayIso){
+    var acts=el('div','rowbtns'), lb=el('button','ghost', CALSEL===todayIso ? 'Log something today' : 'Log something for this day');
+    lb.addEventListener('click', function(){ LOGDATE = CALSEL===todayIso ? null : CALSEL; home(); if(LOGDATE) toast('Logging for '+shortDate(new Date(LOGDATE+'T12:00:00').toISOString())); });
+    acts.appendChild(lb); sel.appendChild(acts);
+  }
+  w.appendChild(sel);
+}
+function renderWeekStrip(){
+  var b=$('wkStrip'); if(!b) return;
+  var now=new Date(), todayIso=isoDay(now), by=sessionsByDay();
+  var mon=new Date(now); mon.setHours(12,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  var html='', n=0, L=['M','T','W','T','F','S','S'];
+  for(var i=0;i<7;i++){
+    var d=new Date(mon); d.setDate(mon.getDate()+i); var iso=isoDay(d), list=by[iso]||[]; n+=list.length;
+    html+='<div class="dd'+(list.length?' has':'')+(iso===todayIso?' today':'')+(iso>todayIso?' fut':'')+'"><span class="l">'+L[i]+'</span><span class="mks">'+marksHtml(list)+'</span></div>';
+  }
+  b.innerHTML='<div class="top"><span class="k">This week</span><b>'+(n ? n+' logged · calendar &rarr;' : 'Calendar &rarr;')+'</b></div><div class="days">'+html+'</div>';
+}
+$('wkStrip').addEventListener('click', function(){ HMODE='cal'; CALM=null; CALSEL=null; renderHistory(); show('history'); });
 function exportCSV(){
   var rows=[['date','programme','workout','week','phase','exercise','set','weight','reps','seconds']];
   SES.forEach(function(s){ (s.entries||[]).forEach(function(e){ rows.push([s.date,s.name||s.programme,s.workout,s.week,s.phase,e.n,e.label||'',e.weight==null?'':e.weight,e.reps==null?'':e.reps,e.sec==null?'':e.sec]); }); });
@@ -2738,6 +3332,19 @@ function renderSettings(){
     f4.appendChild(row);
   });
   w.appendChild(f4);
+
+  var f4b=el('div','fieldrow'); f4b.appendChild(el('div','k','Mobility'));
+  Object.keys(MOBILITY).forEach(function(id){
+    var r=MOBILITY[id], st=MS[id], d=mobDay(id, new Date());
+    var line=el('div','mute', r.name+': '+(!st||!st.start?'not started · logging it starts day 1':(d>r.days?'round complete · logging it starts a new one':'day '+d+' of '+r.days)));
+    line.style.marginBottom='6px'; f4b.appendChild(line);
+    if(st&&st.start){
+      var row=el('div','chips'); row.style.marginBottom='12px';
+      var rs=el('button','ghost soft','Restart round from today'); rs.addEventListener('click',function(){ if(!confirm('Restart '+r.name+' at day 1 today? Your logged days stay in History.')) return; MS[id]={ start:new Date().toISOString(), log:{}, past:(st.past||[]).concat([{ start:st.start, log:st.log }]) }; save(K.mob,MS); renderSettings(); });
+      row.appendChild(rs); f4b.appendChild(row);
+    }
+  });
+  w.appendChild(f4b);
 
   var f5=el('div','fieldrow'); f5.appendChild(el('div','k','Google Sheet backup'));
   var i5=document.createElement('input'); i5.type='url'; i5.className='text'; i5.placeholder='Paste your /exec URL'; i5.value=S.syncUrl||'';
