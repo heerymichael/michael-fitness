@@ -225,6 +225,13 @@ i.mk-mo{ background:var(--blue); }
 .ex .code{ display:inline-block; background:var(--ink); color:#fff; font-family:var(--disp); font-weight:900; font-size:12px; padding:3px 8px; margin-bottom:8px; }
 .ex .note{ margin-top:10px; font-size:14px; color:#333; line-height:1.4; border-left:3px solid var(--soft); padding-left:12px; }
 .vidrow{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.vid.osi{ background:var(--card); }
+.vid.osi::before{ display:none; }
+.mobsec{ padding:22px 20px 8px; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.mobsec button{ font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:6px 9px; border:var(--bw) solid var(--line); background:var(--card); color:var(--ink); }
+.mobabout{ margin:0 20px 10px; padding:12px 14px; border-left:4px solid var(--blue); background:var(--card); font-size:13px; line-height:1.5; font-weight:500; }
+#v-mobhub .rw .sq{ background:var(--blue); }
+#v-mobhub .rw .tag{ flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.12em; padding:6px 9px; background:var(--blue); color:#fff; text-transform:uppercase; }
 .vid{ display:inline-flex; align-items:center; gap:8px; border:var(--bw) solid var(--line); padding:8px 12px; font-weight:800; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); text-decoration:none; background:var(--card); }
 .vid::before{ content:''; width:0; height:0; border-left:9px solid currentColor; border-top:6px solid transparent; border-bottom:6px solid transparent; }
 .clockbtn{ display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:12px; padding:14px 16px; border:var(--bw) solid var(--ink); background:var(--card); font-family:var(--disp); font-weight:800; font-size:16px; }
@@ -470,6 +477,14 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
   </section>
 
   <!-- ========== MOBILITY ========== -->
+  <section class="view" id="v-mobhub">
+    <div class="scroll">
+      <div class="topbar"><button data-back>&larr; Back</button><div class="sp"></div></div>
+      <div class="hd"><div class="k" id="mh-k">Mobility</div><div><span class="mk blue">Pick one</span></div></div>
+      <div id="mh-rows"></div>
+    </div>
+  </section>
+
   <section class="view has-bar" id="v-mob">
     <div class="scroll">
       <div class="topbar"><button data-back>&larr; Back</button><div class="sp"></div></div>
@@ -568,7 +583,9 @@ var COACHES = {
   defranco: { id:'defranco', name:'Joe DeFranco',  short:'JD' },
   flynn:    { id:'flynn',    name:'Pat Flynn',     short:'PF' },
   salkin:   { id:'salkin',   name:'Aleks Salkin',  short:'AS', series:'Inner Circle' },
-  os:       { id:'os',       name:'Original Strength', short:'OS' }
+  os:       { id:'os',       name:'Original Strength', short:'OS',
+              /* named programmes first, in this order; anything not listed (the dated strength blocks) follows */
+              order:['os_start','os_bp','os_dyb','os_cp','os_sp'] }
 };
 
 /* ------------------------------------------------------------------
@@ -609,6 +626,44 @@ var ICV = {
 
 /* Original Strength video ids (the OSI PDFs link only the resets video) */
 var OSV = { resets:'oujg2tCi9ho', snatch:'hmQxW4rgST4', revLunge:'-DDToL1z62g' };
+/* Original Strength Institute strength-block helpers.
+   E() describes one exercise; STR / CIRC / FIN turn a list of them into the
+   three standard blocks; OSB() builds a six-week A/B programme from them. */
+var OSI_BASE = 'https://www.osi-online.com/products/osi-online-membership/categories/2159179390/posts/';
+var OSI_ALT  = 'https://www.osi-online.com/products/osi-online-membership/categories/2159180022/posts/';
+function osiUrl(id){ return /^https?:/.test(id) ? id : OSI_BASE+id; }
+function E(n, t, k, note, extra){ var e={ n:n, t:t, k:k||'check' }; if(note) e.note=note; if(extra){ if(extra.v) e.v=extra.v; if(extra.osi) e.osi=osiUrl(extra.osi); } return e; }
+function osEx(code, e, sets){ var x={ c:code, n:e.n, sets:sets }; if(e.note) x.note=e.note; if(e.v) x.v=e.v; if(e.osi) x.osi=e.osi; return x; }
+function STR(list){
+  return { t:'1 · Strength · 15 min', pair:true, clock:900, restSec:60,
+    rest:'Alternate the two for 15 minutes, usually 3-5 rounds. Rest at least 60 sec between exercises. Aim for RPE 7-8: two to four reps left in the tank.',
+    ex: list.map(function(e,i){ return osEx('A'+(i+1), e, IC.sets(5, e.t, e.k, 'Round')); }) };
+}
+function CIRC(note, list){
+  return { t:'2 · Movement · 15 min', clock:900, restSec:0, rest:note+' Keep going for 15 minutes.',
+    ex: list.map(function(e,i){ return osEx('B'+(i+1), e, [{ l:'', t:e.t, k:e.k }]); }).concat([IC.rounds(15)]) };
+}
+function FIN(note, list){
+  if(!Array.isArray(list)) list=[list];
+  return { t:'3 · Finisher · 10 min', clock:600, restSec:0, rest:note,
+    ex: list.map(function(e,i){ return e.sets ? e : osEx('F'+(i+1), e, [{ l:'', t:e.t, k:e.k }]); }) };
+}
+function MINS(n, what){
+  var sets=[]; for(var m=1;m<=n;m++) sets.push({ l:'Min '+m, t:typeof what==='function' ? what(m) : what, k:'check' });
+  return { c:'OTM', n:'On the minute', sets:sets };
+}
+function RPE(names){
+  return { t:'How hard was it?', restSec:0, rest:'Rate each lift 1-10. Ideal is 7-8. Below 7 most weeks, go heavier; always 9-10, back off.',
+    ex: names.map(function(n){ return { c:'RPE', n:n+' · RPE', nopb:true, sets:[{ l:'', t:'1-10 · aim for 7-8', k:'reps', u:'RPE' }] }; }) };
+}
+function OSB(cfg){
+  function day(fn, w){ var b=fn(w); return b.concat([RPE(b[0].ex.map(function(x){ return x.n.split(' · ')[0]; }))]); }
+  var phases=[];
+  for(var w=1; w<=6; w++) phases.push(IC.wk(w, 'Week '+w+' of 6', [], { A:day(cfg.A,w), B:day(cfg.B,w) }));
+  return { id:cfg.id, short:cfg.short, name:'Strength Block', title:cfg.title, by:'Original Strength', coach:'os',
+    summary:cfg.summary+' Block started '+cfg.start+'. Walk 8,000-12,000 steps a day, and use the General Movement workouts under Mobility on the days in between.',
+    wname:'Day', weeks:6, order:['A','B'], phases:phases };
+}
 
 var PROGRAMMES = {
 lean_bastard: {
@@ -1995,6 +2050,106 @@ ic123: {
    clips from the Inner Circle library (ICV) plus the OSI resets video.
    ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------
+   Original Strength Institute · Strength Blocks (A / B days)
+   Every block is the same shape: 15 min strength pair, 15 min movement
+   circuit, 10 min finisher, then a quick RPE check. Six weekly columns
+   on the sheet ("Week" + Weeks 1-5) become weeks 1-6 here.
+   `osi` links open the member video on osi-online.com (needs your login).
+   ------------------------------------------------------------------ */
+os_b2610: OSB({ id:'os_b2610', short:'OCT', title:'Oct 2026', start:'26 Oct 2026',
+  summary:'Two alternating days (A/B), every other day, six weeks. A: back squats for 12-15 paired with chin-ups (start at 1, add 1 a week) or long chins (start at 8, add 2), then a turf circuit of lateral crawls, X-crawls, squat-plank walkbacks and long jumps, finishing with 10 minutes of dumbbell skier swings on the minute. B: landmine press with sandbag lap-and-stand deadlifts, single-leg deadlifts lowered into a push-up, dowel pull-aparts and dead bug breathing, finishing with goblet carries and backward crawls.',
+  A:function(w){ return [
+    STR([E('BB Back Squat','12-15 reps','wr'), E('Chin-ups or Long Chins','Chin-ups: '+w+' · Long chins: '+(8+2*(w-1)),'reps','Chin-ups start at 1 and go up 1 a week, long chins start at 8 and go up 2 a week, but only if last week was successful.',{v:ICV.pullup})]),
+    CIRC('Horizontal turf, there and back for each. Rest 1 min, then repeat.',[E('Lateral Crawl','Down and back','check','',{v:ICV.crawl}), E('X-Crawl','Down and back','check'), E('Reverse Squat, Plank, Walk Back, Stand','Down and back','check'), E('Long Jump','Down and back','check')]),
+    FIN('10 minutes. Tsunami ropes with a partner (10 waves, you go, I hold), or 10 dumbbell skier swings every minute.',[E('DB Skier Swings · bell','10 every minute','wr','Or Tsunami partner waves x 10.')].concat(MINS(10,'10 skier swings')))
+  ]; },
+  B:function(w){ return [
+    STR([E('Landmine Press','8 per side','wr'), E('Sandbag Deadlift · lap and stand','5 reps','wr')]),
+    CIRC('Work through the three, then repeat.',[E('SLDL Lower with a Push-up to Undo','8 per side','check','',{v:ICV.sldl}), E('Overhead Dowel Rod Pull-apart','15 sec','check'), E('Dead Bug Breathing','10 breaths','check','',{v:ICV.deadBug})]),
+    FIN('10 minutes in the rack area: goblet carry one way, backward crawl back.',[E('Goblet Carry + Backward Crawl','Bell used','wr','',{v:ICV.carry}), IC.rounds(10,'Lengths completed')])
+  ]; } }),
+
+os_b2609: OSB({ id:'os_b2609', short:'SEP', title:'Sep 2026', start:'7 Sep 2026',
+  summary:'Two alternating days (A/B), every other day, six weeks, double-progression: hit the bottom of the rep range on every set, build to the top, then go up in weight. A: deep squats (back, Zercher or kettlebell) for 5-8 with bent-over kettlebell rows for 8-12, then skier swings into forward-and-backward leopard crawls and 30 dead bugs, finishing with 10 minutes of sled pushes (or carries and crawls). B: deadlifts for 5-8 with half-kneeling presses, then swinging table tops, alternating Cossacks, side planks and hollow holds, finishing with "humane burpees" (swing, goblet squat, push-up).',
+  A:function(w){ return [
+    STR([E('Deep Squat · back, Zercher or KB','5-8 reps','wr','Reach the low end on all sets, aim for more reps; get the top end on all sets, go up in weight.'), E('Bentover KB Row','8-12 per side','wr','',{v:ICV.kbRow})]),
+    CIRC('Work through the list, then repeat.',[E('Skier Swings','5 reps','wr'), E('Leopard Crawl · down and back, forward and backward','5 rounds','check','',{v:ICV.crawl}), E('Dead Bugs','30 reps','check','',{v:ICV.deadBug})]),
+    FIN('Run a sled down and back. No sled? Hit some cardio equipment, or 10 minutes of carries and crawls.',[E('Sled down and back','Load','wr'), IC.rounds(10,'Lengths completed')])
+  ]; },
+  B:function(w){ return [
+    STR([E('Ye Olde Deadlift · bar, trap or KB','5-8 reps','wr','Reach the low end on all sets, aim for more reps; get the top end on all sets, go up in weight.'), E('Half-Kneeling Press','8-12 per side','wr','',{v:ICV.press})]),
+    CIRC('Work through the list, then repeat.',[E('Swinging Table Top','10 reps','check'), E('Alternating Cossack','10 per side','check','',{v:ICV.cossack}), E('Side Plank','15 sec per side','check'), E('Baby Hollow Hold','30 sec','check')]),
+    FIN('The Humane Burpee: swings, then goblet squats, then push-ups. Beginner 10, 5 & 5. Advanced 15, 10 & 10. As many rounds as 10 minutes allows.',[E('Humane Burpee · bell','Beginner 10/5/5 · Advanced 15/10/10','wr','',{v:ICV.powerSwing2}), IC.rounds(10)])
+  ]; } }),
+
+os_b2607: OSB({ id:'os_b2607', short:'JUL', title:'Jul 2026', start:'20 Jul 2026',
+  summary:'Two alternating days (A/B), every other day, six weeks of high-rep kettlebell work: when you get 20 reps on every set, go up a bell. A: goblet squats for 20 with hanging knee raises or dead bugs, then a slow rolling flow (egg rolls, super windshield wipers, segmental rolls, slow elevated rolls and beach get-ups), finishing with hopscotch and leopard crawl lengths. B: silverback deadlifts for 20 with push-up planks, then a seven-way rocking circuit (adductor, Hindu, one-arm, one-leg, elevated rocking and cross-crawls), finishing with box squat jumps on the minute.',
+  A:function(w){ return [
+    STR([E('Goblet Squat','20 reps','wr','Get 20 on all sets, go up a bell size.',{v:ICV.goblet}), E('Hanging Knee Raise x5 or Dead Bugs x20','5 or 20 reps','reps','',{v:ICV.deadBug})]),
+    CIRC('Slow and smooth. Work through the list, then repeat.',[E('Egg Roll','8','check'), E('Super Windshield Wiper','8','check','',{v:ICV.wiper}), E('Segmental Roll · all limbs','8','check','',{v:ICV.segRoll}), E('Slow Motion Elevated Roll','4','check','',{v:ICV.elevRoll}), E('Slow Motion Beach Get-up','4','check')]),
+    FIN('Hopscotch down (2, 1, 2, 1… or wide, narrow, wide, narrow…), walk back, leopard crawl down, walk back. Repeat.',[E('Hopscotch down, walk back','Each round','check'), E('Leopard Crawl down, walk back','Each round','check','',{v:ICV.crawl}), IC.rounds(10)])
+  ]; },
+  B:function(w){ return [
+    STR([E('Silverback Deadlift','20 reps','wr','Get 20 on all sets, go up a bell size or two.'), E('Push-up Plank','30 sec','check','Full-body tension.')]),
+    CIRC('Work through the list, then repeat.',[E('Rocking','10','check','',{v:ICV.rock}), E('Adductor Rocking','10 per side','check'), E('Hindu Rocking','10','check'), E('1-Arm Rocking','10 per side','check'), E('1-Leg Rocking','10 per side','check'), E('Elevated Rocking','10','check'), E('Elevated Cross-Crawls','10','check')]),
+    FIN('5 box squat jumps at the top of every minute.',MINS(10,'5 box squat jumps'))
+  ]; } }),
+
+os_b2606: OSB({ id:'os_b2606', short:'JUN', title:'Jun 2026', start:'1 Jun 2026',
+  summary:'Two alternating days (A/B), every other day, six weeks: progress reps from 5 to 8, then add weight and start again. A: box squats with landmine rows, then scapula circles, rock-to-squats and lower-trap raises, finishing with a gait drill (skips, lateral shuffles, lily pads, grapevines, bunny hops). B: trap bar deadlifts with a double kettlebell or dumbbell press, then sandbag clean-bear-hug-squats, weighted windshield wipers and slow elevated speed skaters, finishing with Hindu squats and push-ups alternating on the minute.',
+  A:function(w){ return [
+    STR([E('Box Squat','5-8 reps','wr','Progress reps from 5 to 8, then weight, then reps again.'), E('Landmine Row','5-8 reps','wr')]),
+    CIRC('Work through the three, then repeat.',[E('Scapula Circles on Hands and Knees','10 (5 each way)','check'), E('Rock to Squat','10','check','',{v:ICV.rock}), E('Lower Trap Raises from the Floor','10','check')]),
+    FIN('Each one down the room twice, walking back each time.',[E('Skip','x2','check'), E('Lateral Shuffle','x2 each way','check'), E('Lily Pads / Ice Skaters','x2','check'), E('Grapevine','x2 each way','check'), E('Tiny Bunny Hop','x2','check'), IC.rounds(10)])
+  ]; },
+  B:function(w){ return [
+    STR([E('Trap Bar Deadlift','5-8 reps','wr','Progress reps from 5 to 8, then weight, then reps again.'), E('Double KB/DB Press','5-8 reps','wr',null,{v:ICV.dblPress})]),
+    CIRC('Work through the three, then repeat.',[E('Sandbag Clean, Bear Hug and Squat','10','wr'), E('Weighted Windshield Wipers · under 9 kg','10','check','',{v:ICV.wiper}), E('Slow Elevated Speed Skaters','10','check')]),
+    FIN('On the minute, alternating: 20 Hindu squats, 10 push-ups, 20 squats, 10 push-ups…',MINS(10,function(m){ return m%2 ? '20 Hindu squats' : '10 push-ups'; }))
+  ]; } }),
+
+os_b2604: OSB({ id:'os_b2604', short:'APR', title:'Apr 2026', start:'13 Apr 2026',
+  summary:'Two alternating days (A/B), every other day, six weeks of steady eights. A: front squats (goblet, Zercher or two kettlebells) with one-arm bent-over rows, then sandbag good mornings, ab wheel rollouts and slow 3-1-3 tempo "pump" push-ups, finishing with 10 minutes of heavy goblet walks. B: Romanian deadlifts with half-kneeling presses, then slow 3-1-3 Hindu squats, TRX I-Y-Ts and beach rolls, finishing with swings on the minute in a 5-10-5-15-5-20-5-10-5-25 wave.',
+  A:function(w){ return [
+    STR([E('Front Squat · goblet, Zercher or 2 KBs','8 reps','wr','',{osi:'2194649081',v:ICV.frontSquat}), E('1-Arm Bent Over Row','8 per side','wr','',{osi:'2196898849',v:ICV.kbRow})]),
+    CIRC('Work through the three, then repeat.',[E('Sandbag Good Mornings','10','check','',{osi:'2196899550'}), E('Ab Wheel','3 rollouts','check','',{osi:'2196898988'}), E('Slow "Pump" Push-ups','3 · 3-1-3 tempo','check','3 seconds down, 1 second pause, 3 seconds up.',{osi:'2196898955'})]),
+    FIN('Heavy goblet walk. Set the bell down at both ends.',[E('Heavy Goblet Walk','Bell used','wr','',{v:ICV.carry}), IC.rounds(10,'Lengths completed')])
+  ]; },
+  B:function(w){ return [
+    STR([E('Romanian Deadlift','8 reps','wr'), E('Half-Kneeling Press','8 per side','wr','',{v:ICV.press})]),
+    CIRC('Work through the three, then repeat.',[E('Slow Hindu Squats','10 · 3-1-3 tempo','check','',{osi:'2196925375'}), E('TRX I, Y, T','3 rounds','check'), E('Beach Rolls','2 per side','check')]),
+    FIN('Swings at the top of every minute: 5, 10, 5, 15, 5, 20, 5, 10, 5, 25.',[E('Swings · bell','Bell used','wr','',{v:ICV.powerSwing2})].concat(MINS(10,function(m){ return [5,10,5,15,5,20,5,10,5,25][m-1]+' swings'; })))
+  ]; } }),
+
+os_b2602: OSB({ id:'os_b2602', short:'FEB', title:'Feb 2026', start:'23 Feb 2026',
+  summary:'Two alternating days (A/B), every other day, six weeks of lower-rep strength. A: cluster deadlifts (3, 1, 1) with one-arm overhead presses for 3-6, then suitcase reverse lunges with a cross-crawl, face pulls and "scary" neck rolls, finishing with good mornings or swings plus suitcase carries (good mornings only in week 1, alternating in week 2, swings from week 3). B: 1.5 pause squats for 3-6 with a hanging progression (hollow hang, paused knee raise, chin-up with knee tuck), then contralateral staggered-stance deadlifts, rocking push-ups and elevated rolls, finishing with a dumbbell skier-swing and push-press ladder.',
+  A:function(w){
+    var fin = w===1 ? ['Front Loaded Good Morning','2195952796','Week 1: good mornings only.'] : w===2 ? ['Good Morning or Swing · alternate rounds','2195952796','Week 2: alternate good mornings and swings.'] : ['Swing','2195581851','Swings from week 3.'];
+    return [
+    STR([E('Cluster Deadlift','3, 1, 1','wr','3 reps, short pause, 1 rep, short pause, 1 rep.',{osi:'2195615276'}), E('1-Arm Overhead Press','3-6 per side','wr','',{osi:'2195589658',v:ICV.press})]),
+    CIRC('Work through the three, then repeat.',[E('Suitcase Reverse Lunge w/ Cross-Crawl','10 per side','wr','',{osi:'2195616065'}), E('Band or TRX Face Pulls','10','check','',{osi:'2195589511',v:ICV.facePull}), E('"Scary" Neck Roll','3 per side','check','',{osi:'2195954863'})]),
+    FIN(fin[2]+' Then a suitcase carry down and back. Repeat.',[E(fin[0],'10 reps','wr','',{osi:fin[1]}), E('Suitcase Carry · down and back','Each round','wr','',{osi:'2194648341',v:ICV.carry}), IC.rounds(10)])
+  ]; },
+  B:function(w){ return [
+    STR([E('1.5 Pause Squat','3-6 reps','wr','Down, halfway up, back down, pause, then stand.',{osi:'2195954734'}), E('Hollow Hang → Paused Knee Raise → Chin-up w/ Knee Tuck','30 sec · 6 · 3+','reps','Pick your level: hollow hang 30 sec, hanging knee raise with a pause x 6, or chin-up with a knee tuck x 3+. Log reps or seconds.',{osi:'2195589472'})]),
+    CIRC('Work through the three, then repeat.',[E('Contralateral Staggered Stance DL','10 per side','wr','',{osi:'2195952756'}), E('Rocking Push-up','10','check','',{osi:'2195954853'}), E('Elevated Roll','3 per side','check','',{osi:OSI_ALT+'2194311101',v:ICV.elevRoll})]),
+    FIN('DB skier swing + push press ladder: 2, 4, 6, 8, 10, then keep adding 2 until 10 minutes are up.',[E('DB Skier Swing + Push Press','Bell used','wr','',{osi:'2195581944'}), E('Top rung reached','2, 4, 6, 8, 10, +2…','reps')])
+  ]; } }),
+
+os_b2601: OSB({ id:'os_b2601', short:'JAN', title:'Winter 2026', start:'5 Jan 2026',
+  summary:'Two alternating days (A/B) for six weeks; at least one of each a week, and if you do three, go A/B/A then B/A/B. A: squats with a slow "3-1000" lowering (goblet, Zercher or back) paired with one-arm bench presses, then Cossack spider-man crawls, slow suitcase cross-crawls and half-kneeling windmills, finishing with "ring the bell". B: slow-lowering sumo deadlifts with gorilla rows, then the "get over yourself" floor flow, isometric bird dogs and chin-tucked dead bug breathing, finishing with a swing, goblet squat and push-up ladder.',
+  A:function(w){ return [
+    STR([E('3-1000 Lower Squat · goblet, Zercher or back','6 reps','wr','Lower for a slow count of three ("one-one-thousand…"), stand up normally.',{osi:'2193874266'}), E('1-Arm Bench Press','6 per side','wr','',{osi:'2194649318'})]),
+    CIRC('Work through the three, then repeat.',[E('Cossack Spider-Man Crawl','5 each way','check','',{osi:'2194648178'}), E('Slow Motion Suitcase Cross-Crawl on the Move','10 per side','wr','',{osi:'2194648341'}), E('Half-Kneeling Windmill','5 per side','wr','',{osi:'2194310882'})]),
+    FIN('Ring the bell x 10, or rest as needed. Repeat for 10 minutes.',[E('Ring the Bell','10 reps','wr','',{osi:'2194649334'}), IC.rounds(10)])
+  ]; },
+  B:function(w){ return [
+    STR([E('3-1000 Lower Sumo Deadlift · bar or KBs','6 reps','wr','Slow three-count lowering.',{osi:'2194649393'}), E('Gorilla Rows','20 reps','wr','',{osi:'2194174584'})]),
+    CIRC('Work through the three, then repeat.',[E('Get Over Yourself','2 min','check','Squat to hands and knees, to sitting, back to a squat, stand up. Keep flowing.',{osi:'2194174550'}), E('Isometric Bird Dogs','30 sec per side','check','',{osi:'2194649056',v:ICV.birdDog}), E('Chin-Tucked Dead Bug Breathing','30 sec','check','',{osi:OSI_ALT+'2194310992',v:ICV.deadBug})]),
+    FIN('Swings → goblet squats → push-ups, a descending ladder. Rest as needed.',[E('Swing / Goblet bell','Bell used','wr','',{osi:'2195281663'}), E('Round 1','10 → 5 → 5','check'), E('Round 2','10 → 4 → 4','check'), E('Round 3','10 → 3 → 3','check'), E('Round 4','10 → 2 → 2','check'), E('Round 5','10 → 1 → 1','check')])
+  ]; } }),
+
 os_dyb: {
   id:'os_dyb', short:'DYB', name:'Design Your Body', title:'Week 1', by:'Original Strength', coach:'os',
   summary:'Part two of the Your Body Is Awesome series: bodyweight strength across the six human movements (squat, hinge, push, pull, rotate, gait), built on Original Strength resets. Three workouts, each done twice a week (1 Mon/Thu, 2 Tue/Fri, 3 Wed/Sat), 25-45 minutes: press reset first, then rocking and rolling rounds, a 7-minute squat + push-up circuit, 8 minutes of floor get-ups, or single-leg deadlifts with gait bugs and lateral crawls, always finishing with horizontal rows and a high-rep reset. Nasal breathing throughout. Only week 1 of the course is in here.',
@@ -2198,6 +2353,141 @@ os_sp: {
     }));
     return weeks;
   })()
+},
+
+os_start: {
+  id:'os_start', short:'ST', name:'Starter Program', title:'6 weeks', by:'Original Strength', coach:'os',
+  summary:'OSI Online\'s beginner programme: six weeks, all bodyweight until week 5. Train 3-6 days a week, either Days 1-6 or just Days 1, 3 and 5 (pick them from the day list). Three rotating days: a push day (hands-and-knees crawling, a squat + push-up "mountain" ladder, dead bugs and windshield wipers), a lunge day (backward crawling, a reverse lunge + burpee mountain, speed skaters and cross-crawls) and a movement day (exploring get-ups, leopard crawls with cross-crawls, walking single-leg deadlifts or bodyweight deadlifts). The mountains climb as high as you can, then from week 2 up to 10 and back down; weeks 3-4 track and beat your result; weeks 5-6 add a 30 lb (14 kg) weight, frog rolls and RDLs. Move every day, breathe, don\'t rush the reps.',
+  wname:'Day', weeks:6, order:['1','2','3','4','5','6'], restMode:'manual',
+  phases:(function(){
+    var MT = { climb:'Mountain: 1 of each, then 2 of each, then 3… climb as high as you can in the time.',
+               down:'Mountain: 1 of each, 2 of each… up to 10 of each, then back down 9, 8… to 1. If you get down and still have time, go back up.',
+               track:'Mountain up to 10 and back down. Track your result and beat it next time.' };
+    var V = { 'Hands & Knees Crawl':ICV.crawl, 'Backward Hands & Knees Crawl':ICV.crawl, 'Backward Crawl':ICV.crawl, 'Leopard Crawl':ICV.crawl,
+              'Deadbugs':ICV.deadBug, 'Windshield Wipers':ICV.wiper, 'Walking SLDL':ICV.sldl, 'Slow Walking SLDL':ICV.sldl, 'SLDL (each leg)':ICV.sldl,
+              'Squats':ICV.goblet, 'Goblet Squats':ICV.goblet, 'Weighted Squats':ICV.goblet, 'Pushups':ICV.pushup, 'Reverse Lunges':ICV.lunge, 'Weighted Lunges':ICV.lunge };
+    var n=0;
+    function T(name, min, note, what){   // one move for a set time
+      return { t:name+' · '+min+' min', clock:min*60, restSec:0, rest:note||'Keep moving for '+min+' minutes. Rest as needed, breathe through your nose.',
+        ex:[ IC.chk('1', name, what||min+' min', '', V[name.split(' ↔ ')[0]]) ] };
+    }
+    function MTN(a, b, min, mode, load){
+      var ex=[ IC.chk('1', a, '1, 2, 3…', '', V[a]), IC.chk('2', b, '1, 2, 3…', '', V[b]) ];
+      var log=[{ l:'', t: mode==='climb' ? 'Highest rung reached' : 'Rungs completed (up to 10 and back to 1 is 19)', k:'reps', u:'rungs' }];
+      if(load) log.unshift({ l:'Load', t:'Weight used', k:'wr' });
+      ex.push({ c:'=', n:a+' + '+b+' mountain', sets:log });
+      return { t:a+' + '+b+' mountain · '+min+' min', clock:min*60, restSec:0,
+        rest:MT[mode]+(load?' Use a weight: about 30 lb (14 kg) if you weigh over 125 lb (57 kg); women over 90 lb use about 15 lb (7 kg).':''), ex:ex };
+    }
+    function PAIR(a, ra, b, rb, min){
+      return { t:a+' + '+b+' · '+min+' min', clock:min*60, restSec:0, rest:'Alternate '+a.toLowerCase()+(ra?' x '+ra:'')+' and '+b.toLowerCase()+(rb?' x '+rb:'')+' for '+min+' minutes.',
+        ex:[ IC.chk('1', a, ra?String(ra):'Steady', '', V[a]), IC.chk('2', b, rb?String(rb):'Steady', '', V[b]), IC.rounds(min) ] };
+    }
+    function GET(min, title, note){ return T(title||'Bodyweight Getups', min, note||'Get down to the floor and back up for '+min+' minutes. Explore different ways up and down.'); }
+    var CONSTR = 'Get-ups with a limb out of action: 5 with no right arm, 5 with no left arm, 5 with no right leg, 5 with no left leg. Then keep exploring.';
+    function DL(sets, reps, name){ return { t:(name||'Bodyweight Deadlifts')+' · '+sets+' x '+reps, restSec:0, rest:'Rest as needed between sets.', ex:[ IC.ex('1', name||'Bodyweight Deadlifts', IC.sets(sets, reps+' reps', 'check'), '', null) ] }; }
+    var DB='Deadbugs', WW='Windshield Wipers', SK='Speed Skaters', XC='Cross Crawl';
+    var W = {
+      1:{ '1':[ T('Hands & Knees Crawl',5), MTN('Squats','Pushups',10,'climb'), PAIR(DB,20,WW,10,5) ],
+          '2':[ T('Backward Hands & Knees Crawl',5), MTN('Reverse Lunges','Casual Burpees',10,'climb'), PAIR(SK,20,'Cross Crawl Touches',10,5) ],
+          '3':[ GET(10), PAIR('Leopard Crawl',20,XC,20,10), T('Walking SLDL',5) ],
+          '4':[ T('Hands & Knees Crawl',7), MTN('Squats','Pushups',12,'climb'), PAIR(DB,20,WW,10,7) ],
+          '5':[ T('Backward Crawl',7), MTN('Reverse Lunges','Burpees',12,'climb'), PAIR(SK,20,XC,null,7) ],
+          '6':[ GET(10), PAIR('Leopard Crawl',null,XC,null,10), DL(5,20) ] },
+      2:{ '1':[ T('Hands & Knees Crawl',7), MTN('Squats','Pushups',12,'down'), PAIR(DB,20,WW,10,7) ],
+          '2':[ T('Backward Crawl',7), MTN('Reverse Lunges','Burpees',12,'down'), PAIR(SK,20,XC,null,7) ],
+          '3':[ GET(10,'Slow Getups'), PAIR('Leopard Crawl',20,XC,20,10), T('Walking SLDL',7) ],
+          '4':[ T('Hands & Knees Crawl',7), MTN('Squats','Pushups',15,'down'), PAIR(DB,null,WW,null,10) ],
+          '5':[ T('Backward Crawl',7), MTN('Reverse Lunges','Burpees',15,'down'), PAIR(SK,null,XC,null,10) ],
+          '6':[ GET(12,'Getups'), PAIR('Backward Leopard Crawl',null,XC,null,10), DL(7,20,'Deadlifts') ] },
+      3:{ '1':[ T('Hands & Knees Crawl',10), MTN('Squats','Pushups',15,'down'), PAIR(DB,null,WW,null,5) ],
+          '2':[ T('Backward Crawl',10), MTN('Reverse Lunges','Burpees',15,'down'), PAIR(SK,null,XC,null,5) ],
+          '3':[ GET(10,'Getups',CONSTR), PAIR('Leopard Crawl',30,XC,30,10), T('Slow Walking SLDL',10) ],
+          '4':[ T('Hands & Knees Crawl',10), MTN('Squats','Pushups',20,'track'), PAIR(DB,null,WW,null,5) ],
+          '5':[ T('Backward Crawl',10), MTN('Reverse Lunges','Burpees',20,'track'), PAIR(SK,null,XC,null,5) ],
+          '6':[ GET(12,'Getups',CONSTR), PAIR('Backward Leopard Crawl',30,XC,30,10), DL(5,25,'Deadlifts') ] }
+    };
+    var push4=[ T('Hands & Knees Crawl',10), MTN('Squats','Pushups',20,'track'), T(DB,4,'3-4 minutes of dead bugs.') ];
+    var lunge4=[ T('Backward Crawl',10), MTN('Reverse Lunges','Burpees',20,'track'), T(XC,4,'3-4 minutes of cross crawls.') ];
+    var move4=[ GET(12,'Slow Getups','Slow get-ups for 10-12 minutes.'), PAIR('Leopard Crawl',null,XC,null,10), T('Walking SLDL',10) ];
+    W[4]={ '1':push4, '2':lunge4, '3':move4, '4':push4, '5':lunge4, '6':move4 };
+    var ALT='Alternate each minute between the two crawls.';
+    function wk5(m1,s1,d1,m2,l2,c2,g3,r3, h4){
+      return [
+        [ T('Crawl ↔ Leopard Crawl',m1,ALT), MTN(h4?'Weighted Squats':'Goblet Squats','Pushups',s1,h4||'climb',true), T(DB,d1) ],
+        [ T('Backward Crawl ↔ Backward Leopard',m2,ALT), MTN('Weighted Lunges','Burpees',l2,h4||'climb',true), T(XC,c2) ],
+        [ GET(g3,'Slow Getups'), T('Frog Rolls',5), PAIR('RDL',10,SK,20,r3) ]
+      ];
+    }
+    var a5=wk5(5,15,3,5,10,3,10,7), b5=wk5(5,10,4,5,15,4,12,10);
+    W[5]={ '1':a5[0], '2':a5[1], '3':a5[2], '4':b5[0], '5':b5[1], '6':b5[2] };
+    W[6]={ '1':[ T('Crawl ↔ Leopard Crawl',7,ALT), MTN('Weighted Squats','Pushups',20,'track',true), T(DB,3) ],
+           '2':[ T('Backward Crawl ↔ Backward Leopard',5,ALT), MTN('Weighted Lunges','Burpees',15,'climb',true), T(XC,5) ],
+           '3':[ GET(10,'Slow Getups'), T('Frog Rolls',5), PAIR('RDL',null,SK,null,10) ],
+           '4':[ T('Crawl ↔ Leopard Crawl',7,ALT), MTN('Weighted Squats','Pushups',15,'climb',true), T(DB,4) ],
+           '5':[ T('Backward Crawl ↔ Backward Leopard',7,ALT), MTN('Weighted Lunges','Burpees',20,'track',true), T(XC,4) ],
+           '6':[ GET(12,'Slow Getups'), T('Frog Rolls',5), PAIR('SLDL (each leg)',null,SK,null,7) ] };
+    var LAB={ 1:'Week 1', 2:'Week 2 · up to 10 and down', 3:'Week 3 · track results', 4:'Week 4 · beat week 3', 5:'Week 5 · add load', 6:'Week 6 · loaded' };
+    var out=[]; for(var w=1;w<=6;w++) out.push(IC.wk(w, LAB[w], [], W[w]));
+    return out;
+  })()
+},
+
+os_bp: {
+  id:'os_bp', short:'BP', name:'Becoming Bulletproof', title:'Tim Anderson', by:'Original Strength', coach:'os',
+  summary:'Nine weeks, three days a week, of deceptively simple timed work to build physical and mental resilience. Each day is a Press Reset (breathe, rock, roll) and then four or five stations done one after another: jump rope, cross-crawls, goblet carries, "weight of water" bucket transfers and freestyle Indian clubs on one day; towel velocity waves, leopard crawls, bear-hug carries and backstroke Indian clubs on the other. Work blocks grow from 3 x 1 minute to 5 minutes straight by week 6, then 8-minute marathons with elevated rocking, backward infinity crawls, Hindu squats and suitcase carries in weeks 7-9. Nasal breathing throughout: if your mouth pops open, stop and recover. Kit: jump rope, two beach towels and a metronome app, two 5-gallon buckets and a 6 oz cup, a loaded backpack or kettlebells, light Indian clubs or short dowels.',
+  wname:'Day', weeks:9, order:['1','2','3'],
+  phases:(function(){
+    var ST = {
+      JR:{ n:'Jump Rope', note:'Jumping jacks if you need to.' },
+      XC:{ n:'Cross-Crawl' },
+      GC:{ n:'Goblet Carry', note:'Carry 25% of bodyweight: {bw:25}.', v:ICV.carry },
+      GC33:{ n:'Goblet Carry', note:'Carry 33% of bodyweight: {bw:33}. Pick it up, walk 20 yards, set it down and repeat.', v:ICV.carry },
+      WOW:{ n:'Weight of Water', note:'Two 5-gallon buckets and a 6 oz cup: move the water across, one cupful at a time.' },
+      ICF:{ n:'Indian Club · Freestyle', note:'1 lb clubs, or dowels cut to 25-40% length.' },
+      VW:{ n:'Velocity Wave', note:'Beach towels: 100 waves a minute to a metronome. Battling rope: 90 a minute.' },
+      LC:{ n:'Leopard Crawl', v:ICV.crawl },
+      BHC:{ n:'Bear Hug Carry', note:'Carry 33% of bodyweight: {bw:33}: a sandbag, a backpack of sand or a bucket of water.' },
+      ICB:{ n:'Indian Club · Backstroke', note:'1 lb clubs, or dowels cut to 25-40% length.' },
+      ER:{ n:'Elevated Rocking', note:'Oh, this is new. You\'re welcome.', v:ICV.rock },
+      BIC:{ n:'Backward Infinity Crawl' },
+      HS:{ n:'Hindu Squats', note:'How many can you do each minute?' },
+      SC:{ n:'Suitcase Carry', note:'Carry 33% of bodyweight: {bw:33}. Pick it up, walk 20 yards, set it down and repeat.', v:ICV.carry }
+    };
+    function S(key, works, rest, logReps){
+      var d=ST[key], sets=works.map(function(m,i){ return { l:works.length>1?'Set '+(i+1):'', t:m+' min'+(m>=5?' straight':''), k:'check' }; });
+      if(logReps) sets.push({ l:'Total', t:'Total reps', k:'reps' });
+      var total=works.reduce(function(a,b){ return a+b; },0);
+      var how = works.length>1 ? works.join(' min, then ')+' min'+(works.every(function(x){ return x===works[0]; })?'':' ('+total+' min of work)') : works[0]+' min';
+      return { t:d.n+' · '+(works.length>1 && works.every(function(x){ return x===works[0]; }) ? works.length+' x '+works[0]+' min' : works.join(' + ')+' min'), clock:works[0]*60, restSec:rest*60,
+        rest:how+(rest?', resting '+rest+' min between sets and before the next station.':', straight into the next station.')+' Lips shut, breathe through your nose; if your mouth opens, stop and recover.',
+        ex:[ IC.ex('', d.n, sets, d.note, d.v) ] };
+    }
+    function A(w, r){ return ['JR','XC','GC','WOW','ICF'].map(function(k){ return S(k,w,r); }); }
+    function A2(w, r){ return ['JR','WOW','GC','ICF'].map(function(k){ return S(k,w,r); }); }
+    function B(w, r){ return ['VW','LC','BHC','ICB'].map(function(k){ return S(k,w,r); }); }
+    var WU=[ IC.chk('1','Breathe','2 min','Lips shut, tongue on the roof of your mouth, breathe through your nose.',OSV.resets), IC.chk('2','Rock of choice','1 min','',ICV.rock), IC.chk('3','Roll of choice','1 min','',ICV.segRoll) ];
+    var W = {
+      1:{ '1':A([1,1,1],1), '2':B([1,1,1],1), '3':A([1,1,1],1) },
+      2:{ '1':B([2,1],1), '2':A([2,1],1), '3':B([2,1],1) },
+      3:{ '1':A([3],1), '2':B([3],2), '3':A([3],1) },
+      4:{ '1':B([2,3],2), '2':A2([2,3],2), '3':B([2,3],2) },
+      5:{ '1':A2([3,2],2), '2':B([3,2],2), '3':A2([3,2],2) },
+      6:{ '1':B([5],2), '2':A2([5],1), '3':B([5],2) },
+      7:{ '1':[ S('JR',[3,5],2), S('ER',[3],0), S('WOW',[5],2), S('GC33',[8],2), S('ICF',[3],2) ],
+          '2':[ S('VW',[3,5],2), S('LC',[5],2), S('SC',[8],2), S('ICB',[3],2) ],
+          '3':[ S('JR',[3,5],2), S('ER',[3],0), S('WOW',[5],2), S('GC33',[8],2), S('ICF',[3],2) ] },
+      8:{ '1':[ S('VW',[5,3],2), S('BIC',[5],0), S('LC',[3],2), S('SC',[8],2), S('ICB',[3],2) ],
+          '2':[ S('JR',[5,3],2), S('ER',[5],2), S('HS',[3],0,true), S('GC',[8],2), S('ICF',[3],2) ],
+          '3':[ S('VW',[5,3],2), S('BIC',[5],0), S('LC',[3],2), S('SC',[8],2), S('ICB',[3],2) ] },
+      9:{ '1':[ S('JR',[8],2), S('ER',[8],0), S('GC33',[8],2), S('ICF',[3],2) ],
+          '2':[ S('VW',[8],2), S('BIC',[8],2), S('SC',[8],2), S('ICB',[3],2) ],
+          '3':[ S('JR',[8],2), S('HS',[8],0,true), S('GC33',[8],2), S('ICF',[3],2) ] }
+    };
+    var LAB={ 1:'Week 1 · foundation', 2:'Week 2 · foundation', 3:'Week 3 · foundation', 4:'Week 4 · foundation', 5:'Week 5 · foundation', 6:'Week 6 · 5 min straight', 7:'Week 7 · the insanity', 8:'Week 8 · the insanity', 9:'Week 9 · the insanity' };
+    var out=[]; for(var w=1;w<=9;w++) out.push(IC.wk(w, LAB[w], WU, W[w]));
+    return out;
+  })()
 }
 };
 
@@ -2285,6 +2575,72 @@ var MOBILITY = {
     ]
   }
 };
+
+/* ------------------------------------------------------------------
+   GENERAL MOVEMENT WORKOUTS
+   Quick sessions for the days between strength days. Each one runs
+   through the normal session screen and logs as Mobility (blue).
+   `build` (optional) makes the blocks at start time instead of `blocks`.
+   ------------------------------------------------------------------ */
+var MOVEMENT_ABOUT = 'Original Strength runs A and B strength days every other day (Mon A, Wed B, Fri A, then B/A/B the next week), with movement or recovery on the days in between and Sunday off or light. Whatever else you do, walk 8,000-12,000 steps a day. In-between days should feel different: lower intensity, more exploratory. Move well, don\'t crush yourself.';
+var MOVEMENT = {
+  gm_cc: { id:'gm_cc', short:'CC', name:'Carry + Crawl Flow', mins:'20-30 min', by:'Original Strength',
+    sub:'Grip, core, coordination, work capacity',
+    blocks:[
+      { t:'Rocking · 10 min', clock:600, restSec:0, rest:'Rock on hands and knees for 10 minutes. Easy breathing.',
+        ex:[ IC.chk('1','Rocking on hands and knees','10 min','',ICV.rock) ] },
+      { t:'Carry + crawl · ~20 min', clock:1200, restSec:0, rest:'Carry two challenging weights 20-30 yards, set them down, backward leopard crawl 30 steps, walk back to the weights. Repeat for about 20 minutes.',
+        ex:[ IC.one('1','Carry two challenging weights','20-30 yards','wr','Log the weight of each bell.',ICV.carry),
+             IC.chk('2','Backward Leopard Crawl','30 steps','',ICV.crawl),
+             IC.chk('3','Walk back to the weights','Then go again'),
+             IC.rounds(20,'Cycles completed') ] }
+    ] },
+  gm_rr: { id:'gm_rr', short:'RR', name:'Reset + Ruck', mins:'40 min', by:'Original Strength',
+    sub:'Recovery, posture, natural gait',
+    blocks:[
+      { t:'Rolling · 10 min', clock:600, restSec:0, rest:'Roll on the floor for 10 minutes. Explore different rolling patterns and positions.',
+        ex:[ IC.chk('1','Rolling · explore patterns','10 min','',ICV.segRoll) ] },
+      { t:'Light ruck · 30 min', clock:1800, restSec:0, rest:'10-20 lb (about 5-9 kg) in a backpack. Walk briskly and let your shoulders move naturally with your stride.',
+        ex:[ { c:'1', n:'Ruck', sets:[ { l:'Load', t:'Backpack weight', k:'reps', u:'kg' }, { l:'Distance', t:'How far', k:'reps', u:'km' } ] } ] }
+    ] },
+  gm_gait: { id:'gm_gait', short:'GT', name:'Gait Day', mins:'20-30 min', by:'Original Strength',
+    sub:'Coordination, athleticism, movement variety',
+    blocks:[
+      { t:'Gait · one cycle', restSec:0, rest:'Each for distance, then walk back. Repeat the whole cycle if you want more.',
+        ex:[ IC.chk('1','Leopard Crawl','5 trips','',ICV.crawl), IC.chk('2','Backward Leopard Crawl','5 trips'), IC.chk('3','Lateral Crawl','4 trips each direction'),
+             IC.chk('4','March','5 trips','',ICV.march), IC.chk('5','Backward Walk','5 trips'), IC.chk('6','Skip','5 trips'), IC.chk('7','Grapevine','4 trips each direction'),
+             { c:'=', n:'Cycles completed', sets:[{ l:'', t:'Full cycles', k:'reps', u:'cycles' }] } ] }
+    ] },
+  gm_bw: { id:'gm_bw', short:'BW', name:'Bodyweight Movement Circuit', mins:'20-30 min', by:'Original Strength',
+    sub:'Strength, mobility, endurance, control',
+    blocks:[
+      { t:'Circuit · 21s', restSec:0, rest:'Move steadily through the list and rest as needed. Time the lot if you like.',
+        ex:[ IC.chk('1','Rock','21','',ICV.rock), IC.chk('2','Hindu Squats','21'), IC.chk('3','Hindu Push-ups','21'), IC.chk('4','Ball-of-Foot Hinges','21'),
+             IC.chk('5','Adductor Rocks','21 per side'), IC.chk('6','Cossack Squats','21 per side','',ICV.cossack), IC.chk('7','Monkey Hops','21'),
+             IC.chk('8','Leopard Crawl','42 steps','',ICV.crawl), IC.chk('9','Rock','21 again'), IC.chk('10','Crab Walk','42 steps'), IC.chk('11','Elevated Rocking','21'),
+             IC.one('=','Time to complete','Total time','time') ] }
+    ] },
+  gm_fin: { id:'gm_fin', short:'FIN', name:'Both Finishers', mins:'20 min', by:'Original Strength', advanced:true,
+    sub:'Advanced: today\'s A and B finishers from your strength block',
+    build:function(){
+      var id=currentOSBlock(), p=PROGRAMMES[id], pos=posFor(id), ph=phaseForWeek(p, pos.week);
+      function fin(L){ var b=(ph.workouts[L]||[]).filter(function(b){ return /Finisher/.test(b.t); })[0]; if(!b) return null;
+        var c=JSON.parse(JSON.stringify(b)); c.t='Day '+L+' finisher · 10 min'; return c; }
+      var out=[]; ['A','B'].forEach(function(L){ var f=fin(L); if(f) out.push(f); });
+      out.forEach(function(b){ b.rest=p.name+' · '+p.title+' · week '+pos.week+'. '+b.rest; });
+      return out;
+    },
+    note:'Only if you are doing your A and B days without their finishers. Best for when you recover well and want the extra challenge.' }
+};
+/* The Original Strength block you are on: the current programme if it is one,
+   else the last one you logged, else the newest. */
+function currentOSBlock(){
+  var isB=function(id){ return /^os_b/.test(id||'') && PROGRAMMES[id]; };
+  if(isB(S.programme)) return S.programme;
+  var last=SES.filter(function(s){ return isB(s.programme); }).sort(function(a,b){ return a.date<b.date?1:-1; })[0];
+  if(last) return last.programme;
+  return Object.keys(PROGRAMMES).filter(isB)[0];
+}
 
 /* ------------------------------------------------------------------
    CARDIO
@@ -2441,8 +2797,8 @@ function renderT1(){
   var rb=$('resumeBtn');
   if(ACT){
     rb.hidden=false;
-    var nm = ACT.programme ? prog(ACT.programme).name : 'Challenge';
-    var sub = ACT.programme ? (wlabel(ACT.workout, ACT.programme)+' · Week '+ACT.week) : (ACT.challenges||[]).map(function(c){ return CHALLENGES[c].name; }).join(' · ');
+    var nm = ACT.move ? 'Mobility' : ACT.programme ? prog(ACT.programme).name : 'Challenge';
+    var sub = ACT.move ? MOVEMENT[ACT.move].name : ACT.programme ? (wlabel(ACT.workout, ACT.programme)+' · Week '+ACT.week) : (ACT.challenges||[]).map(function(c){ return CHALLENGES[c].name; }).join(' · ');
     rb.innerHTML = '<div><b>Resume session</b><span>'+esc(nm+' · '+sub)+'</span></div><span style="font-size:22px;font-weight:800">&rarr;</span>';
   } else rb.hidden=true;
 }
@@ -2454,7 +2810,7 @@ $('logDate').addEventListener('change', function(){
 });
 $('t1-strength').addEventListener('click', function(){ newPick('strength'); renderT2(); show('t2'); });
 $('t1-cardio').addEventListener('click', function(){ newPick('cardio'); renderT2(); show('t2'); });
-$('t1-mob').addEventListener('click', function(){ newPick('mobility'); PICK.mob=Object.keys(MOBILITY)[0]; renderMob(); show('mob'); });
+$('t1-mob').addEventListener('click', function(){ newPick('mobility'); renderMobHub(); show('mobhub'); });
 $('resumeBtn').addEventListener('click', function(){ if(ACT){ STACK=['t1','session']; show('session'); renderBlock(); keepAwake(); } });
 $('toMore').addEventListener('click', function(){ renderMore(); show('more'); });
 
@@ -2521,6 +2877,7 @@ var OPEN_SUM = {};     // which programme summaries are expanded this visit
 function renderProg(){
   var c=COACHES[PICK.coach];
   var progs=Object.keys(PROGRAMMES).filter(function(id){ return PROGRAMMES[id].coach===PICK.coach; });
+  if(c.order){ var rank=function(id){ var i=c.order.indexOf(id); return i<0 ? c.order.length : i; }; progs.sort(function(a,b){ return rank(a)-rank(b); }); }
   $('pg-k').textContent='Strength · '+c.name+(PICK.date?' · for '+shortDate(pickIso()):'');
   $('pg-h').textContent = c.series ? 'Which '+c.series+'?' : 'Which programme?';
   var rows=$('pg-rows'); rows.innerHTML='';
@@ -2730,13 +3087,13 @@ function restBetween(b){
 function renderBlock(){
   if(!ACT) return home();
   var b=ACT.blocks[ACT.i];
-  var title = ACT.programme ? wlabel(ACT.workout, ACT.programme)+' · Wk '+ACT.week : 'Challenge';
+  var title = ACT.move ? MOVEMENT[ACT.move].name : ACT.programme ? wlabel(ACT.workout, ACT.programme)+' · Wk '+ACT.week : 'Challenge';
   $('sessTitle').textContent=title;
   var segs=$('segs'); segs.innerHTML='';
   ACT.blocks.forEach(function(_,i){ var s=el('i'); if(i<ACT.i) s.className='done'; if(i===ACT.i) s.className='cur'; segs.appendChild(s); });
   var wrap=$('blockWrap'); wrap.innerHTML='';
   var head=el('div','blockhead'); head.appendChild(el('div','k',(ACT.i+1)+' of '+ACT.blocks.length));
-  var h2=el('h2'); h2.innerHTML='<span class="mk '+(b.chal?'purple':b.warm?'ink':'red')+'" style="font-size:inherit">'+esc(b.t)+'</span>'; head.appendChild(h2);
+  var h2=el('h2'); h2.innerHTML='<span class="mk '+(b.chal?'purple':b.warm?'ink':ACT.move?'blue':'red')+'" style="font-size:inherit">'+esc(b.t)+'</span>'; head.appendChild(h2);
   wrap.appendChild(head);
   if(b.rest) wrap.appendChild(el('div','restnote', esc(bwText(b.rest))));
   if(b.clock){ var cb=el('button','clockbtn'); cb.innerHTML='<span>Start '+fmtTime(b.clock)+' clock</span><small>Counts down</small>'; cb.addEventListener('click', function(){ startClock(b.clock, b.t); }); wrap.appendChild(cb); }
@@ -2758,15 +3115,16 @@ function renderEx(x, idx, noSets){
   if(x.c) box.appendChild(el('div','code', esc(x.c)));
   box.appendChild(el('h3', null, esc(x.n)));
   if(x.note) box.appendChild(el('div','note', esc(bwText(x.note))));
-  if(x.v||x.alt){
+  if(x.v||x.alt||x.osi){
     var row=el('div','vidrow');
-    if(x.v){ row.appendChild(vidLink(el('a','vid','Demo'), x.v, x.n, x.vt)); }
+    if(x.osi){ var oa=el('a','vid osi','OSI video &#8599;'); oa.href=x.osi; oa.target='_blank'; oa.rel='noopener'; row.appendChild(oa); }
+    if(x.v){ row.appendChild(vidLink(el('a','vid',x.osi?'Similar demo':'Demo'), x.v, x.n, x.vt)); }
     if(x.alt&&x.alt.v){ row.appendChild(vidLink(el('a','vid',esc(x.alt.n)), x.alt.v, x.alt.n)); }
     box.appendChild(row);
   }
   if(!x.sets||!x.sets.length) return box;
   var kind=x.sets[x.sets.length-1].k, pb=bestFor(x.n, kind==='wr'?'wr':kind);
-  if(pb!=null) box.appendChild(el('div','pb','Best &nbsp;<b>'+esc(kind==='time'?fmtTime(pb):(kind==='wr'?pb+' '+S.unit:pb+' reps'))+'</b>'));
+  if(pb!=null && !x.nopb) box.appendChild(el('div','pb','Best &nbsp;<b>'+esc(kind==='time'?fmtTime(pb):(kind==='wr'?pb+' '+S.unit:pb+' reps'))+'</b>'));
   if(noSets) return box;
   var sets=el('div','sets'); x.sets.forEach(function(_,i){ sets.appendChild(renderSet(x,i)); }); box.appendChild(sets);
   return box;
@@ -2901,8 +3259,8 @@ function finishSession(){
   });
   save(K.chal, CH);
 
-  var record={ id:Date.now(), date:ACT.forDate ? new Date(ACT.forDate+'T12:00:00').toISOString() : new Date().toISOString(), kind:'strength',
-    programme:ACT.programme||'challenge', name:ACT.programme?prog(ACT.programme).name:(ACT.challenges||[]).map(function(c){return CHALLENGES[c].name;}).join(' + '),
+  var record={ id:Date.now(), date:ACT.forDate ? new Date(ACT.forDate+'T12:00:00').toISOString() : new Date().toISOString(), kind:ACT.move?'mobility':'strength',
+    programme:ACT.move||ACT.programme||'challenge', name:ACT.move?MOVEMENT[ACT.move].name:ACT.programme?prog(ACT.programme).name:(ACT.challenges||[]).map(function(c){return CHALLENGES[c].name;}).join(' + '),
     workout:ACT.workout||'', week:ACT.week||'', phase:ACT.phase||'', challenges:ACT.challenges||[], entries:entries };
   SES.push(record); save(K.ses,SES); queueUpload(record);
 
@@ -2967,6 +3325,49 @@ function renderMob(){
   if(!fresh) acts.appendChild(el('div','mute', doneN+' of '+r.days+' days logged this round'));
   w.appendChild(acts);
   $('mb-go').disabled=false; mobGoLabel();
+}
+var MOB_ABOUT=false;
+function renderMobHub(){
+  $('mh-k').textContent='Mobility'+(PICK&&PICK.date?' · for '+shortDate(pickIso()):'');
+  var w=$('mh-rows'); w.innerHTML='';
+  var iso=isoDay(pickDate());
+  function lastDone(id){ var l=SES.filter(function(s){ return s.kind==='mobility' && s.programme===id; }).reduce(function(a,s){ return !a||s.date>a?s.date:a; }, null); return l; }
+  w.appendChild(el('div','mobsec','<span>Daily routine</span>'));
+  var rows=el('div','rows'); w.appendChild(rows);
+  Object.keys(MOBILITY).forEach(function(id){
+    var r=MOBILITY[id], d=mobDay(id, pickDate()), done=mobDoneOn(id, iso);
+    var sub = d==null ? 'Not started · logging it starts day 1' : d>r.days ? 'Round complete · logging it starts a new one' : d<1 ? 'Before this round started' : 'Day '+d+' of '+r.days;
+    var b=el('button','rw');
+    b.innerHTML='<div class="sq">'+esc(r.short)+'</div><div class="tx"><b>'+esc(r.name)+'</b><span>'+esc(sub)+'</span></div>'+(done?'<div class="tag">Done &#10003;</div>':'');
+    b.addEventListener('click', function(){ PICK.mob=id; renderMob(); show('mob'); });
+    rows.appendChild(b);
+  });
+  var sec=el('div','mobsec','<span>General movement workouts</span>');
+  var ab=el('button',null, MOB_ABOUT?'Hide':'About'); ab.addEventListener('click', function(){ MOB_ABOUT=!MOB_ABOUT; renderMobHub(); });
+  sec.appendChild(ab); w.appendChild(sec);
+  if(MOB_ABOUT) w.appendChild(el('div','mobabout', esc(MOVEMENT_ABOUT)));
+  var rows2=el('div','rows'); w.appendChild(rows2);
+  Object.keys(MOVEMENT).forEach(function(id){
+    var m=MOVEMENT[id], last=lastDone(id);
+    var sub=m.mins+' · '+m.sub+(last?' · last '+shortDate(last):'');
+    if(id==='gm_fin'){ var bid=currentOSBlock(); if(bid) sub=m.mins+' · A + B finishers from '+PROGRAMMES[bid].name+' '+PROGRAMMES[bid].title+(last?' · last '+shortDate(last):''); }
+    var b=el('button','rw');
+    b.innerHTML='<div class="sq">'+esc(m.short)+'</div><div class="tx"><b>'+esc(m.name)+'</b><span>'+esc(sub)+'</span></div>'+(lastDone(id)&&isoDay(new Date(last))===iso?'<div class="tag">Done &#10003;</div>':'');
+    b.addEventListener('click', function(){ startMove(id); });
+    rows2.appendChild(b);
+  });
+  w.appendChild(el('div','pad mute','Tap one to start. These log as Mobility and never touch your strength programme.'));
+}
+function startMove(id){
+  if(ACT && !confirm('You have a session in progress. Start this one instead and lose it?')) return;
+  var m=MOVEMENT[id];
+  var blocks = m.build ? m.build() : JSON.parse(JSON.stringify(m.blocks));
+  if(!blocks.length){ toast('Nothing to do'); return; }
+  if(m.note) blocks[0].rest = m.note+' '+(blocks[0].rest||'');
+  ACT={ kind:'movement', move:id, programme:null, workout:null, week:null, phase:null, adhoc:true, challenges:[],
+        startedAt:new Date().toISOString(), forDate:(PICK&&PICK.date)||null, i:0, blocks:blocks, data:{} };
+  save(K.act, ACT); keepAwake();
+  STACK=['t1','session']; show('session'); renderBlock();
 }
 function mobGoLabel(){
   var id=PICK.mob, r=MOBILITY[id], draft=mobDraft(id, isoDay(pickDate()));
@@ -3125,7 +3526,7 @@ function sessKinds(s){
   return ['ch'];
 }
 function sessionTitle(s){
-  if(s.kind==='mobility'){ var r=MOBILITY[s.programme]; return (s.name||'Mobility')+(r?' · Day '+s.workout+' of '+r.days:''); }
+  if(s.kind==='mobility'){ var r=MOBILITY[s.programme]; return (s.name||'Mobility')+(r?' · Day '+s.workout+' of '+r.days:' · Movement'); }
   if(s.kind==='cardio'){
     var c=CARDIO[String(s.programme||'').split('.')[0]];
     if(c && c.kind==='match') return c.name+' · '+(s.workout||'Game');
@@ -3147,7 +3548,7 @@ function entryText(e){
   return e.n;
 }
 function sessionBits(s, all){
-  if(s.kind==='mobility'){ var r=MOBILITY[s.programme], n0=(s.entries||[]).length; return n0+(r?' of '+r.moves.length:'')+' movements'; }
+  if(s.kind==='mobility' && MOBILITY[s.programme]){ var r=MOBILITY[s.programme], n0=(s.entries||[]).length; return n0+' of '+r.moves.length+' movements'; }
   var list=(s.entries||[]).filter(function(e){ return !(s.kind==='cardio' && e.label==='Done'); });
   var n = all ? list.length : 4;
   return list.slice(0,n).map(entryText).join(' · ')+(list.length>n?' …':'');

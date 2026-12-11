@@ -12,7 +12,7 @@ Three tiers, every time you open it:
 ```
 Tier 1   What do you want to train?     Strength  |  Cardio
 Tier 2   Which coach?                    Joe DeFranco · Pat Flynn · Aleks Salkin · None
-         then which programme            Lean Bastard / Standardized Strength / Inner Circle #106–#123 …
+         then which programme            Lean Bastard / Standardized Strength / Inner Circle #106–#123 / Original Strength …
          then week + day                 (or, under Cardio: Joner Soccer, then which session)
 Tier 3   Add a challenge?                30 Days of Delts · Sleeve Season · None
 ```
@@ -68,7 +68,7 @@ exempt from the seven-day storage clearout that hits ordinary tabs.
 ## Updating
 
 **Bump `CACHE` in `sw.js` every time you change `index.html`.** It is currently
-`mf-v15`; make it `mf-v16`, and so on. If you skip this, your phone keeps
+`mf-v21`; make it `mf-v22`, and so on. If you skip this, your phone keeps
 serving the cached old version. After pushing, close the app fully from the app
 switcher and reopen it, twice if needed.
 
@@ -114,14 +114,49 @@ button). An exercise's `v` is a YouTube id and opens in the in-app player (add
 as 25% of the bodyweight in Settings.
 
 **A challenge** goes in `CHALLENGES`. It has `days`, a `colour`, a `blocks`
-map, and either `onLift`/`onRest` functions of the day number (for a challenge
-that attaches to lifting sessions) or a `byWeekday` function (for one that runs
-on fixed days of the week). Each block has `pos` (`start`, `end` or `any`), `k`
-(`time` or `reps`), optional `wr:true` to also log a weight, and `t`, a function
-of the day returning the instruction text.
+map, and one of: `onLift`/`onRest` functions of the day number (for a challenge
+that attaches to lifting sessions), a `byWeekday` function (for one that runs
+on fixed days of the week), or a `daily` list of block ids (the same every
+day). A finished challenge can be restarted from Tier 3.
+
+**An Original Strength Institute strength block** is one `OSB({...})` call: an
+id, a `short` square label, a `title` (the month), a `start` date, a `summary`,
+and `A` and `B` functions of the week number that return the three standard
+blocks, `STR([...])`, `CIRC(note, [...])` and `FIN(note, [...])`, each built from
+`E(name, target, kind, note, { v, osi })`. `osi` is the post id (or full URL) of
+the member video on osi-online.com; it shows as an "OSI video" button that opens
+the site in a new tab. An RPE check is added to the end of every day.
+
+**A general movement workout** goes in `MOVEMENT`: `{ id, short, name, mins,
+sub, blocks }`, using the same block shape as a programme day, or a `build()`
+function instead of `blocks` to make them when it starts. They appear under
+Mobility → General movement workouts, run in the normal session screen, and log
+as Mobility.
+
+**A mobility routine** goes in `MOBILITY`: `{ id, name, by, days, moves }`,
+where each move is `{ n, t, v }` (name, target, optional video id) and `days`
+is the length of a round (21 for the Daily 21's). Mobility is its own button on
+the opening screen and is deliberately separate from strength: it logs as a
+one-screen checklist, never touches a workout in progress, and you can do it
+any day alongside anything else. A new round starts automatically the first
+time you log after the last one ends; Settings can restart a round early. Each block has `pos` (`start`, `end` or `any`), `k`
+(`time`, `reps` or `check`), optional `wr:true` to also log a weight, `reps`
+(the target text for a `check` block), `v` (a video id), and `t`, an optional
+function of the day returning the instruction text.
 
 **A cardio course** goes in `CARDIO`, under a provider: `{ id, name, sessions }`.
-Twelve numbered sessions is all the app needs to know.
+Twelve numbered sessions is all the app needs to know. A team sport with no
+numbered sessions (St Brigid's 7-a-side) is a provider with `kind:'match'` and
+a `types` list (`['Game','Training']`); each log records minutes, score, goals
+and a note.
+
+## History
+
+More → History (or the "This week" strip on the opening screen) opens a month
+calendar. Red squares are strength, green cardio, blue mobility, purple a
+challenge. Tap a day
+to see what you did, and "Log something for this day" to back-date a session to
+it. The List tab is the old reverse-date list with CSV export.
 
 ## Backing up to a Google Sheet
 
