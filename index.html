@@ -57,7 +57,7 @@ body{
 
 /* ---------- views + transitions ---------- */
 .view{ display:none; flex:1 1 auto; flex-direction:column; min-height:calc(100vh - var(--safe-t)); }
-.view.on{ display:flex; animation:slideIn .22s cubic-bezier(.2,.7,.2,1) both; }
+.view.on{ display:flex; animation:slideIn .22s cubic-bezier(.2,.7,.2,1) backwards; }
 .view.on.back{ animation-name:slideBack; }
 @keyframes slideIn{ from{ transform:translateX(28px); opacity:0 } to{ transform:none; opacity:1 } }
 @keyframes slideBack{ from{ transform:translateX(-28px); opacity:0 } to{ transform:none; opacity:1 } }
@@ -234,6 +234,64 @@ i.mk-mo{ background:var(--blue); }
 #v-mobhub .rw .tag{ flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.12em; padding:6px 9px; background:var(--blue); color:#fff; text-transform:uppercase; }
 .vid{ display:inline-flex; align-items:center; gap:8px; border:var(--bw) solid var(--line); padding:8px 12px; font-weight:800; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); text-decoration:none; background:var(--card); }
 .vid::before{ content:''; width:0; height:0; border-left:9px solid currentColor; border-top:6px solid transparent; border-bottom:6px solid transparent; }
+/* one set at a time */
+.pips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+.pips .pl{ flex:1 0 100%; font-family:var(--disp); font-weight:900; font-size:22px; letter-spacing:-.03em; margin-bottom:4px; }
+.pips button{ flex:0 0 34px; height:34px; border:var(--bw) solid var(--line); background:var(--card); font-family:var(--disp); font-weight:800; font-size:14px; color:var(--ink); }
+.pips button.d{ background:var(--ink); color:#fff; }
+.pips button.c{ outline:4px solid var(--gold); outline-offset:-4px; }
+.pips button.d.c{ color:var(--gold); }
+.round.cur{ margin-top:18px; }
+.alldone{ margin:4px 0 12px; padding:10px 12px; background:var(--gold); font-weight:800; font-size:14px; }
+.subhd{ margin:26px 22px 0; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+/* work clock on the page */
+.clk{ margin:12px 22px 0; border:var(--bw) solid var(--ink); background:var(--card); }
+.clk .go{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:14px 16px; background:none; border:0; font-family:var(--disp); font-weight:800; font-size:17px; color:var(--ink); }
+.clk .go small{ font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+.clk .run{ display:flex; align-items:center; gap:10px; padding:10px 12px; }
+.clk .dg{ flex:1; font-family:var(--disp); font-weight:900; font-size:46px; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+.clk .run button{ flex:0 0 auto; padding:12px 14px; border:var(--bw) solid var(--line); background:var(--card); font-weight:800; font-size:14px; color:var(--ink); }
+.clk.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.clk.on .run button{ background:transparent; color:#fff; border-color:#fff; }
+.clk.end{ background:var(--gold); border-color:var(--gold); }
+.clk.end .dg::after{ content:' Time!'; font-size:22px; }
+/* AMRAP: one round = these, count the rounds */
+.recipe{ margin:16px 22px 0; border:var(--bw) solid var(--line); background:var(--card); }
+.recipe .rh{ padding:10px 14px 6px; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+.recipe .ri{ display:flex; align-items:center; gap:10px; padding:9px 14px; border-top:var(--bw) solid var(--wash); }
+.recipe .ri b{ flex:1; font-family:var(--disp); font-weight:800; font-size:17px; }
+.recipe .ri span{ font-size:13px; font-weight:700; color:var(--mute); text-align:right; }
+.recipe .ri .vid{ padding:6px 9px; font-size:10px; }
+.wlist{ margin:16px 22px 0; border:var(--bw) solid var(--line); background:var(--card); }
+.wlist .wi{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-top:var(--bw) solid var(--wash); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.wlist .wi:first-child{ border-top:0; }
+.wlist .bx{ flex:none; width:28px; height:28px; border:var(--bw) solid var(--line); display:grid; place-items:center; font-weight:900; font-size:16px; color:transparent; }
+.wlist .wi.done .bx{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.wlist .wi.done .tx b{ text-decoration:line-through; color:var(--mute); }
+.wlist .tx{ flex:1; min-width:0; }
+.wlist .tx b{ display:block; font-family:var(--disp); font-weight:800; font-size:16px; line-height:1.2; }
+.wlist .tx span{ display:block; font-size:12.5px; font-weight:700; color:var(--mute); margin-top:2px; }
+.wlist .tx i{ display:block; font-style:normal; font-size:12px; color:var(--mute); margin-top:2px; }
+.wlist .vid{ padding:6px 9px; font-size:10px; flex:none; }
+.wall{ display:block; margin:12px 22px 0; padding:12px; width:calc(100% - 44px); border:var(--bw) solid var(--line); background:none; font:inherit; font-weight:800; font-size:14px; cursor:pointer; }
+.counter{ margin:12px 22px 0; display:flex; align-items:stretch; gap:8px; }
+.counter .num{ flex:1; border:var(--bw) solid var(--line); background:var(--card); display:flex; flex-direction:column; justify-content:center; padding:8px 14px; }
+.counter .num b{ font-family:var(--disp); font-weight:900; font-size:44px; line-height:1; }
+.counter .num span{ font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin-top:4px; }
+.counter .plus{ flex:0 0 46%; background:var(--ink); color:#fff; border:0; font-family:var(--disp); font-weight:900; font-size:22px; }
+.counter .minus{ flex:0 0 52px; border:var(--bw) solid var(--line); background:var(--card); font-size:24px; font-weight:800; color:var(--ink); }
+/* mountain ladder */
+.mtn{ margin:16px 22px 0; border:var(--bw) solid var(--line); background:var(--card); padding:14px; }
+.mtn .now{ font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+.mtn .rung{ font-family:var(--disp); font-weight:900; font-size:64px; line-height:1; letter-spacing:-.04em; margin-top:4px; }
+.mtn .what{ font-family:var(--disp); font-weight:800; font-size:20px; margin:6px 0 12px; }
+.mtn .done{ width:100%; padding:16px; background:var(--red); color:#fff; border:0; font-family:var(--disp); font-weight:900; font-size:20px; }
+.mtn .row2{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13px; font-weight:700; color:var(--mute); }
+.mtn .row2 button{ padding:8px 12px; border:var(--bw) solid var(--line); background:var(--card); font-weight:800; color:var(--ink); }
+.ladder{ display:flex; align-items:flex-end; gap:3px; height:56px; margin-top:12px; }
+.ladder i{ flex:1 1 0; min-width:0; background:var(--wash); }
+.ladder i.d{ background:var(--red); }
+.ladder i.c{ background:var(--gold); }
 .clockbtn{ display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:12px; padding:14px 16px; border:var(--bw) solid var(--ink); background:var(--card); font-family:var(--disp); font-weight:800; font-size:16px; }
 .clockbtn small{ font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
 .clockbtn:active{ background:var(--ink); color:#fff; }
@@ -2357,8 +2415,8 @@ os_sp: {
 
 os_start: {
   id:'os_start', short:'ST', name:'Starter Program', title:'6 weeks', by:'Original Strength', coach:'os',
-  summary:'OSI Online\'s beginner programme: six weeks, all bodyweight until week 5. Train 3-6 days a week, either Days 1-6 or just Days 1, 3 and 5 (pick them from the day list). Three rotating days: a push day (hands-and-knees crawling, a squat + push-up "mountain" ladder, dead bugs and windshield wipers), a lunge day (backward crawling, a reverse lunge + burpee mountain, speed skaters and cross-crawls) and a movement day (exploring get-ups, leopard crawls with cross-crawls, walking single-leg deadlifts or bodyweight deadlifts). The mountains climb as high as you can, then from week 2 up to 10 and back down; weeks 3-4 track and beat your result; weeks 5-6 add a 30 lb (14 kg) weight, frog rolls and RDLs. Move every day, breathe, don\'t rush the reps.',
-  wname:'Day', weeks:6, order:['1','2','3','4','5','6'], restMode:'manual',
+  summary:'OSI Online\'s beginner programme: six weeks, all bodyweight until week 5. Train 3-6 days a week, either Days 1-6 or just Days 1, 3 and 5 (pick them from the day list). Three rotating days: a push day (hands-and-knees crawling, a squat + push-up "mountain" ladder, dead bugs and windshield wipers), a lunge day (backward crawling, a reverse lunge + burpee mountain, speed skaters and cross-crawls) and a movement day (exploring get-ups, leopard crawls with cross-crawls, walking single-leg deadlifts or bodyweight deadlifts). The mountains climb as high as you can, then from week 2 up to 10 and back down; weeks 3-4 track and beat your result; weeks 5-6 add a 30 lb (14 kg) weight, frog rolls and RDLs. Each day opens with its own OSI reset warm-up (breathing, head nods, rolls, rocks, crawls). Move every day, breathe, don\'t rush the reps.',
+  wname:'Day', weeks:6, order:['1','2','3','4','5','6'], restMode:'manual', dayNote:'Training three days a week? Do Days 1, 3 and 5.',
   phases:(function(){
     var MT = { climb:'Mountain: 1 of each, then 2 of each, then 3… climb as high as you can in the time.',
                down:'Mountain: 1 of each, 2 of each… up to 10 of each, then back down 9, 8… to 1. If you get down and still have time, go back up.',
@@ -2376,7 +2434,7 @@ os_start: {
       var log=[{ l:'', t: mode==='climb' ? 'Highest rung reached' : 'Rungs completed (up to 10 and back to 1 is 19)', k:'reps', u:'rungs' }];
       if(load) log.unshift({ l:'Load', t:'Weight used', k:'wr' });
       ex.push({ c:'=', n:a+' + '+b+' mountain', sets:log });
-      return { t:a+' + '+b+' mountain · '+min+' min', clock:min*60, restSec:0,
+      return { t:a+' + '+b+' mountain · '+min+' min', clock:min*60, restSec:0, mtn:{ a:a, b:b, mode:mode },
         rest:MT[mode]+(load?' Use a weight: about 30 lb (14 kg) if you weigh over 125 lb (57 kg); women over 90 lb use about 15 lb (7 kg).':''), ex:ex };
     }
     function PAIR(a, ra, b, rb, min){
@@ -2427,8 +2485,31 @@ os_start: {
            '4':[ T('Crawl ↔ Leopard Crawl',7,ALT), MTN('Weighted Squats','Pushups',15,'climb',true), T(DB,4) ],
            '5':[ T('Backward Crawl ↔ Backward Leopard',7,ALT), MTN('Weighted Lunges','Burpees',20,'track',true), T(XC,4) ],
            '6':[ GET(12,'Slow Getups'), T('Frog Rolls',5), PAIR('SLDL (each leg)',null,SK,null,7) ] };
+    // warm-ups from OSI Online's Starter Program pages (not in the PDF); same every week
+    function WU(list){ return list.map(function(x,i){ return IC.chk(String(i+1), x[0], x[1], x[3]||'', x[2]||null); }); }
+    var BR='93NF2RyhOi0';
+    var wuA=WU([ ['Diaphragmatic Breathing','1-2 min',BR], ['Head Nods','10',ICV.neckNods], ['Head Rotations','10'],
+                 ['Half Rolls','3 each direction','','Arms and legs.'], ['Egg Rolls','10'], ['Rocking Chair Rolls','10'],
+                 ['Rocks on Hands & Knees','10-20',ICV.rock,'Explore foot position.'], ['Circle Rocks','5 each way'],
+                 ['Bird Dogs','10',ICV.birdDog], ['Cross Crawls','20'] ]);
+    var wuB=WU([ ['Breathing','2-3 min',BR], ['Head Nods · commando position','5'], ['Head Rotations · commando position','5'],
+                 ['Head Nods on all fours','5',ICV.neckNods], ['Head Rotations on all fours','5'], ['Rocks','10-20',ICV.rock],
+                 ['Circle Rocks','5 each way'], ['Angled Rocks','5 each way'], ['Bird Dogs','10',ICV.birdDog], ['Speed Skaters','10'],
+                 ['Windshield Wipers','16',ICV.wiper], ['Rocking Chair Rolls','10'], ['Egg Rolls','10'], ['Deadbugs','10',ICV.deadBug],
+                 ['Gaitbugs','10'], ['Half Rolls','3 each way'] ]);
+    var wuC=WU([ ['Breathe holding knees','1 min',BR], ['Breathe with head up','1 min'], ['Mini-Rocks','1 min'], ['Quadruped Breathing','1 min'],
+                 ['Head Nods in quadruped','1 min',ICV.neckNods], ['Head Rotations in quadruped','1 min'], ['Rocking · bouncing','1 min',ICV.rock],
+                 ['Deep Squat Breathing','1 min'], ['Deep Squat Head Rotations','1 min'], ['Deep Squat Bouncing','1 min'] ]);
+    var wuD=WU([ ['Diaphragmatic Breathing','1-2 min',BR], ['Head Nods','10',ICV.neckNods], ['Head Rotations','10'],
+                 ['Half Rolls','3 each direction','','Arms and legs.'], ['Egg Rolls','10'], ['Rocking Chair Rolls','10'],
+                 ['Rocks on Hands & Knees','10-20',ICV.rock,'Explore foot position.'], ['Circle Rocks','5 each way'] ]);
+    var wuE=WU([ ['Breathing','2-3 min',BR], ['Head Nods · commando position','5'], ['Head Rotations · commando position','5'],
+                 ['Head Nods on all fours','5',ICV.neckNods], ['Head Rotations on all fours','5'], ['Rocks','10-20',ICV.rock],
+                 ['Circle Rocks','5 each way'], ['Angled Rocks','5 each way'], ['Bird Dogs','10',ICV.birdDog], ['Speed Skaters','10'],
+                 ['Cross Crawls','20'] ]);
+    var WUS={ '1':wuA, '2':wuA, '3':wuB, '4':wuC, '5':wuD, '6':wuE };
     var LAB={ 1:'Week 1', 2:'Week 2 · up to 10 and down', 3:'Week 3 · track results', 4:'Week 4 · beat week 3', 5:'Week 5 · add load', 6:'Week 6 · loaded' };
-    var out=[]; for(var w=1;w<=6;w++) out.push(IC.wk(w, LAB[w], [], W[w]));
+    var out=[]; for(var w=1;w<=6;w++){ var ph=IC.wk(w, LAB[w], [], W[w]); ph.warmups=WUS; out.push(ph); }
     return out;
   })()
 },
@@ -2916,20 +2997,28 @@ function renderWeek(){
   $('wk-k').textContent='Strength · '+p.name;
   var w=$('wk-wrap'); w.innerHTML='';
 
-  var f1=el('div','fieldrow'); f1.appendChild(el('div','k','Phase'));
-  var c1=el('div','chips');
-  p.phases.forEach(function(x){ var b=el('button','chip2'+(x.n===ph.n?' on':''), String(x.n)); b.addEventListener('click',function(){ PICK.week=x.from; renderWeek(); }); c1.appendChild(b); });
-  f1.appendChild(c1); f1.appendChild(el('div','mute', esc(ph.label))); w.appendChild(f1);
-
-  var f2=el('div','fieldrow'); f2.appendChild(el('div','k','Week'));
-  var c2=el('div','chips');
-  for(var wk=ph.from; wk<=ph.to; wk++){ (function(n){ var b=el('button','chip2'+(n===PICK.week?' on':''), String(n)); b.addEventListener('click',function(){ PICK.week=n; renderWeek(); }); c2.appendChild(b); })(wk); }
-  f2.appendChild(c2); w.appendChild(f2);
+  // Phases only mean something when a phase spans several weeks (Lean Bastard, Standardized Strength).
+  // Week-by-week programmes get one Week row; a single-week programme gets none.
+  var weekly = p.phases.every(function(x){ return x.from===x.to; });
+  if(!weekly){
+    var f1=el('div','fieldrow'); f1.appendChild(el('div','k','Phase'));
+    var c1=el('div','chips');
+    p.phases.forEach(function(x){ var b=el('button','chip2'+(x.n===ph.n?' on':''), String(x.n)); b.addEventListener('click',function(){ PICK.week=x.from; renderWeek(); }); c1.appendChild(b); });
+    f1.appendChild(c1); f1.appendChild(el('div','mute', esc(ph.label))); w.appendChild(f1);
+  }
+  if(p.weeks>1){
+    var f2=el('div','fieldrow'); f2.appendChild(el('div','k', weekly ? 'Week of '+p.weeks : 'Week'));
+    var c2=el('div','chips');
+    for(var wk=(weekly?1:ph.from); wk<=(weekly?p.weeks:ph.to); wk++){ (function(n){ var b=el('button','chip2'+(n===PICK.week?' on':''), String(n)); b.addEventListener('click',function(){ PICK.week=n; renderWeek(); }); c2.appendChild(b); })(wk); }
+    f2.appendChild(c2);
+    if(weekly && ph.label && !/^Week \d+$/.test(ph.label) && !/^Week \d+ of \d+$/.test(ph.label)) f2.appendChild(el('div','mute', esc(ph.label)));
+    w.appendChild(f2);
+  } else if(ph.label){ var f0=el('div','fieldrow'); f0.appendChild(el('div','mute', esc(ph.label))); w.appendChild(f0); }
 
   var f3=el('div','fieldrow'); f3.appendChild(el('div','k', wordFor(PICK.programme)));
   var c3=el('div','chips');
   p.order.forEach(function(L){ var b=el('button','chip2'+(L===PICK.day?' on gold':''), L); b.addEventListener('click',function(){ PICK.day=L; renderWeek(); }); c3.appendChild(b); });
-  f3.appendChild(c3); w.appendChild(f3);
+  f3.appendChild(c3); if(p.dayNote) f3.appendChild(el('div','mute', esc(p.dayNote))); w.appendChild(f3);
 
   var isNext = PICK.week===pos.week && PICK.day===pos.next;
   var done=SES.filter(function(s){ return s.programme===PICK.programme && s.week===PICK.week && s.workout===PICK.day; }).length;
@@ -3084,32 +3173,205 @@ function restBetween(b){
   var s=b&&b.rest?String(b.rest):''; if(/no rest/i.test(s)) return 0;
   var m=s.match(/(\d+)(?:\s*-\s*\d+)?\s*sec between (?:exercises|legs)/i); return m?parseInt(m[1],10):null;
 }
-function renderBlock(){
+function renderBlock(keep){
   if(!ACT) return home();
   var b=ACT.blocks[ACT.i];
   var title = ACT.move ? MOVEMENT[ACT.move].name : ACT.programme ? wlabel(ACT.workout, ACT.programme)+' · Wk '+ACT.week : 'Challenge';
   $('sessTitle').textContent=title;
   var segs=$('segs'); segs.innerHTML='';
   ACT.blocks.forEach(function(_,i){ var s=el('i'); if(i<ACT.i) s.className='done'; if(i===ACT.i) s.className='cur'; segs.appendChild(s); });
-  var wrap=$('blockWrap'); wrap.innerHTML='';
+  var wrap=$('blockWrap'), y=window.scrollY; wrap.innerHTML='';
   var head=el('div','blockhead'); head.appendChild(el('div','k',(ACT.i+1)+' of '+ACT.blocks.length));
   var h2=el('h2'); h2.innerHTML='<span class="mk '+(b.chal?'purple':b.warm?'ink':ACT.move?'blue':'red')+'" style="font-size:inherit">'+esc(b.t)+'</span>'; head.appendChild(h2);
   wrap.appendChild(head);
   if(b.rest) wrap.appendChild(el('div','restnote', esc(bwText(b.rest))));
-  if(b.clock){ var cb=el('button','clockbtn'); cb.innerHTML='<span>Start '+fmtTime(b.clock)+' clock</span><small>Counts down</small>'; cb.addEventListener('click', function(){ startClock(b.clock, b.t); }); wrap.appendChild(cb); }
-  if(isPaired(b)){
+  if(b.clock) wrap.appendChild(clockPanel(b));
+  if(b.mtn) renderMountain(b, wrap);
+  else if(isAmrap(b)) renderAmrap(b, wrap);
+  else if(isChecklist(b)) renderChecklist(b, wrap);
+  else if(isPaired(b)){
+    // one round on screen; the exercise details sit underneath it
+    var n=roundsIn(b), r=curRound(b);
+    var rd=el('div','round cur');
+    rd.appendChild(pips(n, r, function(k){ return roundDone(b,k); }, function(k){ ACT.cur[curKey()]=k; save(K.act,ACT); renderBlock(true); }, 'Round'));
+    if(roundDone(b,n-1) && allRoundsDone(b)) rd.appendChild(el('div','alldone','All '+n+' rounds done. Tap Next.'));
+    b.ex.forEach(function(x){ if(!x.sets[r]) return; rd.appendChild(el('div','rname', esc((x.c?x.c+' ':'')+x.n))); rd.appendChild(renderSet(x,r,true)); });
+    wrap.appendChild(rd);
+    wrap.appendChild(el('div','subhd','The exercises'));
     b.ex.forEach(function(x,i){ wrap.appendChild(renderEx(x,i,true)); });
-    var rounds=0; b.ex.forEach(function(x){ rounds=Math.max(rounds,x.sets.length); });
-    for(var r=0;r<rounds;r++){
-      var rd=el('div','round'); rd.appendChild(el('div','roundhead','Round '+(r+1)));
-      b.ex.forEach(function(x){ if(!x.sets[r]) return; rd.appendChild(el('div','rname', esc((x.c?x.c+' ':'')+x.n))); rd.appendChild(renderSet(x,r,true)); });
-      wrap.appendChild(rd);
-    }
   } else b.ex.forEach(function(x,i){ wrap.appendChild(renderEx(x,i)); });
   $('btnPrev').style.visibility = ACT.i===0?'hidden':'visible';
   $('btnNext').textContent = ACT.i===ACT.blocks.length-1 ? 'Finish' : 'Next';
-  window.scrollTo(0,0); setTimeout(sizeBars,0);
+  if(keep) window.scrollTo(0,y); else window.scrollTo(0,0);
+  setTimeout(sizeBars,0);
 }
+
+/* ---------- one set (or one superset round) at a time ---------- */
+/* a run of the same set repeated (Set 1, Set 2… or Round/Min n), not a group of different fields like Load + Reps */
+function isSeries(x){ return !!(x.sets && x.sets.length>1 && x.sets.every(function(s){ return s.k===x.sets[0].k && (!s.l || /\d+$/.test(s.l)); })); }
+function setDone(x,i){ var r=ACT.data[setKey(x,i)]; return !!(r&&r.done); }
+function roundsIn(b){ var n=0; b.ex.forEach(function(x){ n=Math.max(n,(x.sets||[]).length); }); return n; }
+function roundDone(b,r){ return b.ex.every(function(x){ return !x.sets[r] || setDone(x,r); }); }
+function allRoundsDone(b){ for(var r=0;r<roundsIn(b);r++) if(!roundDone(b,r)) return false; return true; }
+function curKey(sfx){ ACT.cur=ACT.cur||{}; return ACT.i+(sfx!=null?':'+sfx:''); }
+function curRound(b){
+  var k=curKey(), n=roundsIn(b);
+  if(ACT.cur[k]!=null && ACT.cur[k]<n) return ACT.cur[k];
+  for(var r=0;r<n;r++) if(!roundDone(b,r)) return r;
+  return n-1;
+}
+function curSet(x,xi){
+  var k=curKey(xi);
+  if(ACT.cur[k]!=null && ACT.cur[k]<x.sets.length) return ACT.cur[k];
+  for(var i=0;i<x.sets.length;i++) if(!setDone(x,i)) return i;
+  return x.sets.length-1;
+}
+function pips(n, cur, isDone, onPick, word){
+  var w=el('div','pips'); w.appendChild(el('div','pl', esc(word)+' '+(cur+1)+' of '+n));
+  for(var k=0;k<n;k++){ (function(k){
+    var b=el('button',(isDone(k)?'d':'')+(k===cur?' c':''), String(k+1));
+    b.setAttribute('aria-label', word+' '+(k+1)+(isDone(k)?', done':''));
+    b.addEventListener('click', function(){ onPick(k); });
+    w.appendChild(b);
+  })(k); }
+  return w;
+}
+/* after a set is ticked: if that finishes the round (or the set), show the next one */
+function stepOn(x,i){
+  var b=ACT&&ACT.blocks[ACT.i]; if(!b) return;
+  if(isPaired(b) && !isAmrap(b)){
+    if(roundDone(b,i)){ delete ACT.cur[curKey()]; save(K.act,ACT); setTimeout(function(){ renderBlock(true); }, 300); }
+  } else if(isSeries(x)){
+    delete ACT.cur[curKey(b.ex.indexOf(x))]; save(K.act,ACT); setTimeout(function(){ renderBlock(true); }, 300);
+  }
+}
+
+/* ---------- the work clock, on the page ---------- */
+var clkTimer=null;
+function clockPanel(b){
+  var c = ACT.clk && ACT.clk.i===ACT.i ? ACT.clk : null;
+  var p=el('div','clk'+(c&&c.end&&!c.fin?' on':'')+(c&&c.fin?' end':''));
+  if(!c){
+    var go=el('button','go','<span>Start '+fmtTime(b.clock)+' clock</span><small>Counts down</small>');
+    go.addEventListener('click', function(){ ACT.clk={ i:ACT.i, end:Date.now()+b.clock*1000, total:b.clock }; save(K.act,ACT); keepAwake(); renderBlock(true); tickClock(); });
+    p.appendChild(go); return p;
+  }
+  var left = c.fin ? 0 : c.end ? (c.end-Date.now())/1000 : c.left;
+  var run=el('div','run'); var dg=el('div','dg', fmtTime(Math.max(0,Math.ceil(left)))); dg.id='clkDigits'; run.appendChild(dg);
+  if(!c.fin){
+    var pz=el('button',null, c.end?'Pause':'Resume');
+    pz.addEventListener('click', function(){ if(c.end){ c.left=(c.end-Date.now())/1000; c.end=null; } else { c.end=Date.now()+c.left*1000; c.left=null; keepAwake(); } save(K.act,ACT); renderBlock(true); tickClock(); });
+    run.appendChild(pz);
+  }
+  var rs=el('button',null,'Reset');
+  rs.addEventListener('click', function(){ ACT.clk=null; save(K.act,ACT); renderBlock(true); });
+  run.appendChild(rs);
+  p.appendChild(run); return p;
+}
+function tickClock(){
+  clearTimeout(clkTimer);
+  var c=ACT&&ACT.clk; if(!c||!c.end||c.fin) return;
+  var left=(c.end-Date.now())/1000, d=$('clkDigits');
+  if(d && ACT.i===c.i) d.textContent=fmtTime(Math.max(0,Math.ceil(left)));
+  if(left<=0){
+    c.fin=true; save(K.act,ACT); beep(); setTimeout(beep,600);
+    var b=ACT.blocks[c.i];
+    // a timed single move (e.g. crawl for 5 minutes) counts as done when the clock runs out
+    if(b && !b.mtn && b.ex.length===1 && b.ex[0].sets.length===1 && b.ex[0].sets[0].k==='check'){
+      var x=b.ex[0], k=setKey(x,0), rec=ACT.data[k]||{}; rec.done=true; commit(k,rec,x.n,x.sets[0]);
+    }
+    if(ACT.i===c.i) renderBlock(true);
+    return;
+  }
+  clkTimer=setTimeout(tickClock,250);
+}
+
+/* ---------- warm-ups: a compact tick list instead of a card per move ---------- */
+function isChecklist(b){ return !!(b.warm && b.ex.length>1 && b.ex.every(function(x){ return x.sets && x.sets.length===1 && x.sets[0].k==='check'; })); }
+function renderChecklist(b, wrap){
+  var list=el('div','wlist');
+  function tick(x, row, on){ var st=x.sets[0], key=setKey(x,0), rec=ACT.data[key]||{}; rec.done=on; commit(key,rec,x.n,st); row.classList.toggle('done',on); }
+  b.ex.forEach(function(x){
+    var st=x.sets[0], done=setDone(x,0);
+    var row=el('div','wi'+(done?' done':''));
+    row.appendChild(el('div','bx','&#10003;'));
+    var tx=el('div','tx'); tx.appendChild(el('b',null,esc(x.n))); if(st.t) tx.appendChild(el('span',null,esc(bwText(st.t)))); if(x.note) tx.appendChild(el('i',null,esc(bwText(x.note))));
+    row.appendChild(tx);
+    if(x.v){ var a=vidLink(el('a','vid','Demo'), x.v, x.n, x.vt); a.addEventListener('click',function(e){ e.stopPropagation(); }); row.appendChild(a); }
+    else if(x.osi){ var oa=el('a','vid osi','OSI &#8599;'); oa.href=x.osi; oa.target='_blank'; oa.rel='noopener'; oa.addEventListener('click',function(e){ e.stopPropagation(); }); row.appendChild(oa); }
+    row.addEventListener('click', function(){ tick(x, row, !row.classList.contains('done')); });
+    list.appendChild(row);
+  });
+  wrap.appendChild(list);
+  var all=el('button','wall','Tick them all');
+  all.addEventListener('click', function(){ b.ex.forEach(function(x,i){ tick(x, list.children[i], true); }); });
+  wrap.appendChild(all);
+}
+
+/* ---------- AMRAP: show one round as a recipe, count rounds with a big button ---------- */
+function roundsEx(b){ return b.ex.filter(function(x){ return x.sets && x.sets.length===1 && /^(rounds|cycles)$/.test(x.sets[0].u||''); })[0]; }
+function isAmrap(b){ return !!(b && b.clock && roundsEx(b)); }
+function renderAmrap(b, wrap){
+  var rx=roundsEx(b), checks=[], other=[];
+  b.ex.forEach(function(x){ if(x===rx) return; if(x.sets && x.sets.length===1 && x.sets[0].k==='check') checks.push(x); else other.push(x); });
+  wrap.appendChild(counter(rx));
+  if(checks.length){
+    var rc=el('div','recipe'); rc.appendChild(el('div','rh', checks.length>1?'One round':'Each round'));
+    checks.forEach(function(x){
+      var ri=el('div','ri'); ri.appendChild(el('b',null,esc(x.n))); ri.appendChild(el('span',null,esc(bwText(x.sets[0].t))));
+      if(x.v) ri.appendChild(vidLink(el('a','vid','Demo'), x.v, x.n, x.vt));
+      rc.appendChild(ri);
+    });
+    wrap.appendChild(rc);
+  }
+  other.forEach(function(x,i){ wrap.appendChild(renderEx(x,i)); });
+  var notes=checks.filter(function(x){ return x.note; });
+  if(notes.length){ wrap.appendChild(el('div','subhd','Notes')); notes.forEach(function(x){ var e=el('div','ex'); e.appendChild(el('h3',null,esc(x.n))); e.appendChild(el('div','note',esc(bwText(x.note)))); wrap.appendChild(e); }); }
+}
+function counter(x){
+  var st=x.sets[0], key=setKey(x,0), rec=ACT.data[key]||{}, n=rec.reps||0, unit=st.u||'rounds';
+  var w=el('div','counter');
+  var num=el('div','num'); num.innerHTML='<b>'+n+'</b><span>'+esc(unit)+' done</span>'; w.appendChild(num);
+  var mi=el('button','minus','&minus;'); mi.setAttribute('aria-label','One fewer');
+  var pl=el('button','plus','+1 '+esc(unit.replace(/s$/,'')));
+  function set(v){ n=Math.max(0,v); rec.reps=n; rec.done=n>0; commit(key,rec,x.n,st); num.querySelector('b').textContent=n; }
+  mi.addEventListener('click', function(){ set(n-1); });
+  pl.addEventListener('click', function(){ set(n+1); if(navigator.vibrate) navigator.vibrate(40); });
+  w.appendChild(mi); w.appendChild(pl); return w;
+}
+
+/* ---------- mountain: one rung at a time ---------- */
+function mtnSeq(mode, len){
+  if(mode==='climb'){ var a=[]; for(var i=1;i<=len;i++) a.push(i); return a; }
+  var s=[]; for(var u=1;u<=10;u++) s.push(u);
+  var down=true; while(s.length<len){ if(down){ for(var d=9;d>=1;d--) s.push(d); } else { for(var v=2;v<=10;v++) s.push(v); } down=!down; }
+  return s;
+}
+function renderMountain(b, wrap){
+  var m=b.mtn, log=b.ex[b.ex.length-1], ri=log.sets.length-1, st=log.sets[ri], key=setKey(log,ri), rec=ACT.data[key]||{};
+  var cnt=rec.cnt||0, seq=mtnSeq(m.mode, Math.max(cnt+1,19)), rung=seq[cnt];
+  var box=el('div','mtn');
+  box.appendChild(el('div','now', cnt ? 'Next rung' : 'First rung'));
+  box.appendChild(el('div','rung', String(rung)));
+  box.appendChild(el('div','what', rung+' '+esc(m.a.toLowerCase())+' + '+rung+' '+esc(m.b.toLowerCase())));
+  var done=el('button','done','Rung done ✓'); box.appendChild(done);
+  var row=el('div','row2');
+  var hi=0; for(var k=0;k<cnt;k++) hi=Math.max(hi,seq[k]);
+  row.appendChild(el('span',null, m.mode==='climb' ? 'Highest rung: '+cnt : cnt+' rungs done'+(cnt?' · top '+hi:'')));
+  var un=el('button',null,'Undo'); if(!cnt) un.disabled=true; row.appendChild(un);
+  box.appendChild(row);
+  var lad=el('div','ladder'), show=m.mode==='climb' ? Math.max(cnt+1,10) : Math.max(19,cnt+1);
+  for(var j=0;j<show;j++){ var bar=el('i', j<cnt?'d':(j===cnt?'c':'')); bar.style.height=(seq[j]*10)+'%'; lad.appendChild(bar); }
+  box.appendChild(lad);
+  function setCnt(v){ rec.cnt=Math.max(0,v); rec.reps=rec.cnt; rec.done=rec.cnt>0; commit(key,rec,log.n,st); renderBlock(true); }
+  done.addEventListener('click', function(){ setCnt(cnt+1); if(navigator.vibrate) navigator.vibrate(40); });
+  un.addEventListener('click', function(){ setCnt(cnt-1); });
+  wrap.appendChild(box);
+  if(log.sets.length>1){ var lw=el('div','ex'); lw.appendChild(el('h3',null,'Weight used')); var ss=el('div','sets'); ss.appendChild(renderSet(log,0)); lw.appendChild(ss); wrap.appendChild(lw); }
+  wrap.appendChild(el('div','subhd','The exercises'));
+  b.ex.slice(0,-1).forEach(function(x,i){ wrap.appendChild(renderEx(x,i,true)); });
+}
+
 function renderEx(x, idx, noSets){
   var box=el('div','ex');
   if(x.c) box.appendChild(el('div','code', esc(x.c)));
@@ -3126,7 +3388,16 @@ function renderEx(x, idx, noSets){
   var kind=x.sets[x.sets.length-1].k, pb=bestFor(x.n, kind==='wr'?'wr':kind);
   if(pb!=null && !x.nopb) box.appendChild(el('div','pb','Best &nbsp;<b>'+esc(kind==='time'?fmtTime(pb):(kind==='wr'?pb+' '+S.unit:pb+' reps'))+'</b>'));
   if(noSets) return box;
-  var sets=el('div','sets'); x.sets.forEach(function(_,i){ sets.appendChild(renderSet(x,i)); }); box.appendChild(sets);
+  var sets=el('div','sets');
+  if(isSeries(x)){
+    // several sets: show the one you're on, with a strip to jump between them
+    var b=ACT.blocks[ACT.i], xi=b.ex.indexOf(x), cur=curSet(x,xi), word=/^(Min|Round)/.test(x.sets[0].l||'') ? x.sets[0].l.split(' ')[0] : 'Set';
+    sets.appendChild(pips(x.sets.length, cur, function(k){ return setDone(x,k); }, function(k){ ACT.cur[curKey(xi)]=k; save(K.act,ACT); renderBlock(true); }, word));
+    var all=true; for(var q=0;q<x.sets.length;q++) if(!setDone(x,q)) all=false;
+    if(all) sets.appendChild(el('div','alldone','All '+x.sets.length+' done.'));
+    sets.appendChild(renderSet(x,cur));
+  } else sets.appendChild(renderSet(x,0));
+  box.appendChild(sets);
   return box;
 }
 function setKey(x,i){ return (x.key||((x.c||'')+'·'+x.n))+'#'+i; }
@@ -3143,13 +3414,13 @@ function renderSet(x, i, inRound){
     entry.appendChild(btn);
   } else if(st.k==='check'){
     var tick=el('button','donebtn', rec.done?'&#10003; Completed':'Confirm completed');
-    tick.addEventListener('click', function(){ rec.done=!rec.done; commit(key,rec,x.n,st); node.classList.toggle('done',rec.done); tick.innerHTML=rec.done?'&#10003; Completed':'Confirm completed'; if(rec.done) afterSetDone(x,i); });
+    tick.addEventListener('click', function(){ rec.done=!rec.done; commit(key,rec,x.n,st); node.classList.toggle('done',rec.done); tick.innerHTML=rec.done?'&#10003; Completed':'Confirm completed'; if(rec.done){ afterSetDone(x,i); stepOn(x,i); } });
     entry.appendChild(tick);
   } else {
     if(st.k==='wr') entry.appendChild(numField(S.unit, rec.weight, function(v){ rec.weight=v; commit(key,rec,x.n,st); }));
     if(st.k==='wr'||st.k==='reps') entry.appendChild(numField(st.u||'reps', rec.reps, function(v){ rec.reps=v; commit(key,rec,x.n,st); }));
     var t2=el('button','tick','&#10003;');
-    t2.addEventListener('click', function(){ rec.done=!rec.done; commit(key,rec,x.n,st); node.classList.toggle('done',rec.done); if(rec.done) afterSetDone(x,i); });
+    t2.addEventListener('click', function(){ rec.done=!rec.done; commit(key,rec,x.n,st); node.classList.toggle('done',rec.done); if(rec.done){ afterSetDone(x,i); stepOn(x,i); } });
     entry.appendChild(t2);
   }
   node.appendChild(entry); return node;
@@ -3172,7 +3443,7 @@ function toggleStopwatch(btn, x){
     btn.classList.remove('running'); btn.innerHTML='<span>'+fmtTime(rec.sec)+'</span><small>Tap to redo</small>';
     btn.closest('.set').classList.add('done'); running=null; beep();
     var pbv=bestFor(btn.dataset.name,'time'); if(pbv!=null&&rec.sec>pbv) toast('New best · '+fmtTime(rec.sec));
-    if(x) afterSetDone(x, parseInt(btn.dataset.idx,10));
+    if(x){ afterSetDone(x, parseInt(btn.dataset.idx,10)); stepOn(x, parseInt(btn.dataset.idx,10)); }
     return;
   }
   if(running) running.btn.classList.remove('running');
@@ -3241,6 +3512,7 @@ $('btnNext').addEventListener('click', function(){
   if(b.restSec && !manual && S.autoRest!==false && !b.chal) startRest(b.restSec, 'Up next: '+ACT.blocks[ACT.i].t);
 });
 $('btnPrev').addEventListener('click', function(){ if(!ACT||ACT.i===0) return; ACT.i--; save(K.act,ACT); renderBlock(); });
+if(ACT && ACT.clk && ACT.clk.end) tickClock();
 $('sessExit').addEventListener('click', function(){ home(); toast('Session kept'); });
 $('sessFinish').addEventListener('click', finishSession);
 

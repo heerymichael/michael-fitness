@@ -68,7 +68,7 @@ exempt from the seven-day storage clearout that hits ordinary tabs.
 ## Updating
 
 **Bump `CACHE` in `sw.js` every time you change `index.html`.** It is currently
-`mf-v21`; make it `mf-v22`, and so on. If you skip this, your phone keeps
+`mf-v23`; make it `mf-v24`, and so on. If you skip this, your phone keeps
 serving the cached old version. After pushing, close the app fully from the app
 switcher and reopen it, twice if needed.
 
@@ -183,3 +183,12 @@ On a new phone, paste the same URL into Settings and tap Restore from Sheet.
 
 Everything lives in `localStorage` on the one phone. Export CSV from History
 gives you a copy any time; the Sheet sync is the better backup.
+
+## Session screen (Dec 2026)
+- Supersets / paired blocks show one round at a time ("Round 2 of 5" pips, tap a pip to jump). Ticking the last move of a round starts the rest timer and moves on to the next round.
+- An exercise with several sets of the same kind shows one set at a time with pips.
+- Blocks with a `clock` get an inline countdown (Start / Pause / Reset), which beeps at the end.
+- Timed "as many rounds as you can" blocks show a big +1 round counter and a One round recipe.
+- `mtn:{a,b,mode}` on a block turns it into a one-rung-at-a-time mountain (modes `climb`, `down`, `track`).
+- Warm-up blocks show as a compact tick list (tap a row, or Tick them all). A phase can give each day its own warm-up with `warmups:{ '1':[...], '2':[...] }`; the Starter Program uses this for OSI's day-by-day warm-ups.
+- Programmes whose phases are one week each get a plain "Week of N" picker; `dayNote` adds a line under the day chips.
