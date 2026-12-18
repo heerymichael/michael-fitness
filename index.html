@@ -255,6 +255,24 @@ i.mk-mo{ background:var(--blue); }
 .clk.on .run button{ background:transparent; color:#fff; border-color:#fff; }
 .clk.end{ background:var(--gold); border-color:var(--gold); }
 .clk.end .dg::after{ content:' Time!'; font-size:22px; }
+.met{ margin:10px 22px 0; border:var(--bw) solid var(--line); background:var(--card); padding:12px 14px; }
+.met .mh{ display:flex; align-items:center; gap:10px; }
+.met .mh small{ font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+.met .bpm{ margin-left:auto; font-family:var(--disp); font-weight:900; font-size:30px; line-height:1; font-variant-numeric:tabular-nums; }
+.met .bpm span{ font-size:12px; font-weight:800; color:var(--mute); margin-left:3px; }
+.met .pulse{ width:16px; height:16px; border-radius:50%; border:var(--bw) solid var(--line); flex:none; }
+.met .pulse.hit{ animation:metHit .18s ease-out; }
+@keyframes metHit{ 0%{ background:var(--red); border-color:var(--red); transform:scale(1.35); } 100%{ background:transparent; transform:scale(1); } }
+.met .mr{ display:flex; gap:8px; margin-top:10px; }
+.met .mr button{ padding:10px 10px; border:var(--bw) solid var(--line); background:var(--card); font:inherit; font-weight:800; font-size:13px; color:var(--ink); cursor:pointer; }
+.met .mr .pre{ flex:1; }
+.met .mr .pre.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.met .mr .adj{ width:50px; font-size:15px; flex:none; }
+.met .mr .adj:disabled{ opacity:.35; }
+.met .mslide{ flex:1; min-width:0; accent-color:var(--red); height:40px; }
+.met .play{ display:block; width:100%; margin-top:10px; padding:12px; border:var(--bw) solid var(--ink); background:var(--ink); color:#fff; font:inherit; font-weight:800; font-size:15px; cursor:pointer; }
+.met .play.on{ background:var(--red); border-color:var(--red); }
+.met .hint{ margin-top:8px; font-size:12px; color:var(--mute); }
 /* AMRAP: one round = these, count the rounds */
 .recipe{ margin:16px 22px 0; border:var(--bw) solid var(--line); background:var(--card); }
 .recipe .rh{ padding:10px 14px 6px; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
@@ -2526,7 +2544,7 @@ os_bp: {
       GC33:{ n:'Goblet Carry', note:'Carry 33% of bodyweight: {bw:33}. Pick it up, walk 20 yards, set it down and repeat.', v:ICV.carry },
       WOW:{ n:'Weight of Water', note:'Two 5-gallon buckets and a 6 oz cup: move the water across, one cupful at a time.' },
       ICF:{ n:'Indian Club · Freestyle', note:'1 lb clubs, or dowels cut to 25-40% length.' },
-      VW:{ n:'Velocity Wave', note:'Beach towels: 100 waves a minute to a metronome. Battling rope: 90 a minute.' },
+      VW:{ n:'Velocity Wave', note:'Beach towels: 100 waves a minute to a metronome. Battling rope: 90 a minute.', metro:[{l:'Towels',bpm:100},{l:'Rope',bpm:90}] },
       LC:{ n:'Leopard Crawl', v:ICV.crawl },
       BHC:{ n:'Bear Hug Carry', note:'Carry 33% of bodyweight: {bw:33}: a sandbag, a backpack of sand or a bucket of water.' },
       ICB:{ n:'Indian Club · Backstroke', note:'1 lb clubs, or dowels cut to 25-40% length.' },
@@ -2542,7 +2560,7 @@ os_bp: {
       var how = works.length>1 ? works.join(' min, then ')+' min'+(works.every(function(x){ return x===works[0]; })?'':' ('+total+' min of work)') : works[0]+' min';
       return { t:d.n+' · '+(works.length>1 && works.every(function(x){ return x===works[0]; }) ? works.length+' x '+works[0]+' min' : works.join(' + ')+' min'), clock:works[0]*60, restSec:rest*60,
         rest:how+(rest?', resting '+rest+' min between sets and before the next station.':', straight into the next station.')+' Lips shut, breathe through your nose; if your mouth opens, stop and recover.',
-        ex:[ IC.ex('', d.n, sets, d.note, d.v) ] };
+        metro:d.metro, ex:[ IC.ex('', d.n, sets, d.note, d.v) ] };
     }
     function A(w, r){ return ['JR','XC','GC','WOW','ICF'].map(function(k){ return S(k,w,r); }); }
     function A2(w, r){ return ['JR','WOW','GC','ICF'].map(function(k){ return S(k,w,r); }); }
@@ -3185,7 +3203,9 @@ function renderBlock(keep){
   var h2=el('h2'); h2.innerHTML='<span class="mk '+(b.chal?'purple':b.warm?'ink':ACT.move?'blue':'red')+'" style="font-size:inherit">'+esc(b.t)+'</span>'; head.appendChild(h2);
   wrap.appendChild(head);
   if(b.rest) wrap.appendChild(el('div','restnote', esc(bwText(b.rest))));
+  if(MET.on && !b.metro) metStop();
   if(b.clock) wrap.appendChild(clockPanel(b));
+  if(b.metro) wrap.appendChild(metroPanel(b));
   if(b.mtn) renderMountain(b, wrap);
   else if(isAmrap(b)) renderAmrap(b, wrap);
   else if(isChecklist(b)) renderChecklist(b, wrap);
@@ -3248,23 +3268,29 @@ function stepOn(x,i){
 
 /* ---------- the work clock, on the page ---------- */
 var clkTimer=null;
+/* a station done as several timed sets (2 min, then 1 min…) times the set you're on */
+function clockSecs(b){
+  var x=b.ex[0];
+  if(b.ex.length===1 && isSeries(x) && x.sets[0].k==='check'){ var m=/^(\d+(?:\.\d+)?) min/.exec(x.sets[curSet(x,0)].t||''); if(m) return +m[1]*60; }
+  return b.clock;
+}
 function clockPanel(b){
-  var c = ACT.clk && ACT.clk.i===ACT.i ? ACT.clk : null;
+  var c = ACT.clk && ACT.clk.i===ACT.i ? ACT.clk : null, secs=clockSecs(b);
   var p=el('div','clk'+(c&&c.end&&!c.fin?' on':'')+(c&&c.fin?' end':''));
   if(!c){
-    var go=el('button','go','<span>Start '+fmtTime(b.clock)+' clock</span><small>Counts down</small>');
-    go.addEventListener('click', function(){ ACT.clk={ i:ACT.i, end:Date.now()+b.clock*1000, total:b.clock }; save(K.act,ACT); keepAwake(); renderBlock(true); tickClock(); });
+    var go=el('button','go','<span>Start '+fmtTime(secs)+' clock</span><small>'+(b.metro&&S.metroAuto!==false?'With metronome':'Counts down')+'</small>');
+    go.addEventListener('click', function(){ ACT.clk={ i:ACT.i, end:Date.now()+secs*1000, total:secs }; save(K.act,ACT); keepAwake(); if(b.metro && S.metroAuto!==false) metStart(b); renderBlock(true); tickClock(); });
     p.appendChild(go); return p;
   }
   var left = c.fin ? 0 : c.end ? (c.end-Date.now())/1000 : c.left;
   var run=el('div','run'); var dg=el('div','dg', fmtTime(Math.max(0,Math.ceil(left)))); dg.id='clkDigits'; run.appendChild(dg);
   if(!c.fin){
     var pz=el('button',null, c.end?'Pause':'Resume');
-    pz.addEventListener('click', function(){ if(c.end){ c.left=(c.end-Date.now())/1000; c.end=null; } else { c.end=Date.now()+c.left*1000; c.left=null; keepAwake(); } save(K.act,ACT); renderBlock(true); tickClock(); });
+    pz.addEventListener('click', function(){ if(c.end){ c.left=(c.end-Date.now())/1000; c.end=null; metStop(); } else { c.end=Date.now()+c.left*1000; c.left=null; keepAwake(); if(b.metro && S.metroAuto!==false) metStart(b); } save(K.act,ACT); renderBlock(true); tickClock(); });
     run.appendChild(pz);
   }
   var rs=el('button',null,'Reset');
-  rs.addEventListener('click', function(){ ACT.clk=null; save(K.act,ACT); renderBlock(true); });
+  rs.addEventListener('click', function(){ ACT.clk=null; metStop(); save(K.act,ACT); renderBlock(true); });
   run.appendChild(rs);
   p.appendChild(run); return p;
 }
@@ -3274,8 +3300,18 @@ function tickClock(){
   var left=(c.end-Date.now())/1000, d=$('clkDigits');
   if(d && ACT.i===c.i) d.textContent=fmtTime(Math.max(0,Math.ceil(left)));
   if(left<=0){
-    c.fin=true; save(K.act,ACT); beep(); setTimeout(beep,600);
-    var b=ACT.blocks[c.i];
+    c.fin=true; metStop(); save(K.act,ACT); beep(); setTimeout(beep,600);
+    var b=ACT.blocks[c.i], sx=b && b.ex[0];
+    // timed sets of one station: tick the set, start the rest, line up the next set's clock
+    if(b && !b.mtn && b.ex.length===1 && isSeries(sx) && sx.sets[0].k==='check'){
+      var here=ACT.i===c.i, ci=here ? curSet(sx,0) : 0;
+      if(!here){ for(ci=0; ci<sx.sets.length && setDone(sx,ci); ci++); ci=Math.min(ci,sx.sets.length-1); }
+      var sk=setKey(sx,ci), sr=ACT.data[sk]||{}; sr.done=true; commit(sk,sr,sx.n,sx.sets[ci]);
+      if(ci<sx.sets.length-1) ACT.clk=null;
+      save(K.act,ACT);
+      if(here){ afterSetDone(sx,ci); stepOn(sx,ci); renderBlock(true); }
+      return;
+    }
     // a timed single move (e.g. crawl for 5 minutes) counts as done when the clock runs out
     if(b && !b.mtn && b.ex.length===1 && b.ex[0].sets.length===1 && b.ex[0].sets[0].k==='check'){
       var x=b.ex[0], k=setKey(x,0), rec=ACT.data[k]||{}; rec.done=true; commit(k,rec,x.n,x.sets[0]);
@@ -3284,6 +3320,62 @@ function tickClock(){
     return;
   }
   clkTimer=setTimeout(tickClock,250);
+}
+
+/* ---------- metronome (Becoming Bulletproof velocity waves) ---------- */
+var MET={ ctx:null, on:false, bpm:100, next:0, t:null };
+var MET_MIN=60, MET_MAX=120, MET_STEP=5;
+function metBpm(b){ var v=S.metroBpm; return (v>=MET_MIN && v<=MET_MAX && v%MET_STEP===0) ? v : b.metro[0].bpm; }
+function metCtx(){
+  if(!MET.ctx){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; MET.ctx=new C(); }
+  if(MET.ctx.state==='suspended') MET.ctx.resume();
+  return MET.ctx;
+}
+function metClick(t){
+  var c=MET.ctx, o=c.createOscillator(), g=c.createGain();
+  o.type='square'; o.frequency.value=1600; o.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.045);
+  o.start(t); o.stop(t+.06);
+  setTimeout(function(){ var p=$('metPulse'); if(p){ p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit'); } }, Math.max(0,(t-c.currentTime)*1000));
+}
+function metLoop(){
+  var c=MET.ctx; if(!MET.on||!c) return;
+  while(MET.next < c.currentTime+.12){ metClick(MET.next); MET.next += 60/MET.bpm; }
+  MET.t=setTimeout(metLoop,25);
+}
+function metStart(b){
+  var c=metCtx(); if(!c) return;
+  if(b) MET.bpm=metBpm(b);
+  if(MET.on) return metUpd();
+  MET.on=true; MET.next=c.currentTime+.06; clearTimeout(MET.t); metLoop(); keepAwake(); metUpd();
+}
+function metStop(){ MET.on=false; clearTimeout(MET.t); metUpd(); }
+function metUpd(){ var p=$('metPlay'); if(p){ p.textContent = MET.on ? 'Stop metronome' : 'Start metronome'; p.classList.toggle('on',MET.on); } }
+function metroPanel(b){
+  var bpm=metBpm(b); MET.bpm=bpm;
+  var p=el('div','met');
+  var h=el('div','mh'); var pu=el('div','pulse'); pu.id='metPulse'; h.appendChild(pu); h.appendChild(el('small',null,'Metronome'));
+  h.appendChild(el('div','bpm', bpm+'<span>a min</span>')); p.appendChild(h);
+  function setBpm(v){ v=Math.max(MET_MIN,Math.min(MET_MAX,v)); S.metroBpm=v; save(K.set,S); MET.bpm=v; renderBlock(true); }
+  // build up 5 at a time from 60 to the standard (towels 100, rope 90)
+  var r=el('div','mr');
+  var mi=el('button','adj','&minus;5'); mi.setAttribute('aria-label','5 slower'); mi.disabled=bpm<=MET_MIN; mi.addEventListener('click',function(){ setBpm(bpm-MET_STEP); }); r.appendChild(mi);
+  var sl=document.createElement('input'); sl.type='range'; sl.min=MET_MIN; sl.max=MET_MAX; sl.step=MET_STEP; sl.value=bpm; sl.className='mslide'; sl.setAttribute('aria-label','Beats a minute');
+  sl.addEventListener('input',function(){ var v=+sl.value; MET.bpm=v; var d=p.querySelector('.bpm'); if(d) d.innerHTML=v+'<span>a min</span>'; });
+  sl.addEventListener('change',function(){ setBpm(+sl.value); });
+  r.appendChild(sl);
+  var pl=el('button','adj','+5'); pl.setAttribute('aria-label','5 faster'); pl.disabled=bpm>=MET_MAX; pl.addEventListener('click',function(){ setBpm(bpm+MET_STEP); }); r.appendChild(pl);
+  p.appendChild(r);
+  var r2=el('div','mr');
+  b.metro.forEach(function(o){ var bt=el('button','pre'+(o.bpm===bpm?' on':''), esc(o.l)+' goal '+o.bpm); bt.addEventListener('click',function(){ setBpm(o.bpm); }); r2.appendChild(bt); });
+  p.appendChild(r2);
+  var play=el('button','play'+(MET.on?' on':''), MET.on?'Stop metronome':'Start metronome'); play.id='metPlay';
+  play.addEventListener('click', function(){ if(MET.on) metStop(); else metStart(b); });
+  p.appendChild(play);
+  var au=S.metroAuto!==false;
+  var hint=el('div','hint', (au?'Runs with the clock. ':'')+'One wave per click. Your speed is remembered between sessions. iPhone: silent switch off.');
+  p.appendChild(hint);
+  return p;
 }
 
 /* ---------- warm-ups: a compact tick list instead of a card per move ---------- */
