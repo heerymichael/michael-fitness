@@ -68,7 +68,7 @@ exempt from the seven-day storage clearout that hits ordinary tabs.
 ## Updating
 
 **Bump `CACHE` in `sw.js` every time you change `index.html`.** It is currently
-`mf-v24`; make it `mf-v25`, and so on. If you skip this, your phone keeps
+`mf-v25`; make it `mf-v26`, and so on. If you skip this, your phone keeps
 serving the cached old version. After pushing, close the app fully from the app
 switcher and reopen it, twice if needed.
 
@@ -191,6 +191,7 @@ gives you a copy any time; the Sheet sync is the better backup.
 - Timed "as many rounds as you can" blocks show a big +1 round counter and a One round recipe.
 - `mtn:{a,b,mode}` on a block turns it into a one-rung-at-a-time mountain (modes `climb`, `down`, `track`).
 - Warm-up blocks show as a compact tick list (tap a row, or Tick them all). A phase can give each day its own warm-up with `warmups:{ '1':[...], '2':[...] }`; the Starter Program uses this for OSI's day-by-day warm-ups.
-- A block with `metro:[{l,bpm}]` gets a metronome under its clock (60-120 a minute in steps of 5, presets as goals, remembered in settings as `metroBpm`). It starts and stops with the clock. Becoming Bulletproof's Velocity Wave uses it.
-- A station done as several timed sets ("2 min, then 1 min") times the set you're on; when the clock runs out it ticks the set, starts the rest and lines up the next set.
+- Timed stations (a clock block whose sets are all "N min" of one move, e.g. Becoming Bulletproof) run themselves: Start → 5 sec get ready → work → rest → work … then the rest before the next station, after which the app moves to that station's page. Full-screen run view (`#metov`) with Pause / Set done / +30 sec / Skip rest / Hide.
+- A block with `metro:[{l,bpm}]` gets a metronome (60-120 a minute in steps of 5, presets as goals, remembered in settings as `metroBpm`) that clicks during work periods only; the bpm is saved with each set. Velocity Wave uses it.
+- iPhone sound: the app sets `navigator.audioSession.type='playback'` and plays a silent looping clip while a station runs, so the silent switch doesn't mute the clicks.
 - Programmes whose phases are one week each get a plain "Week of N" picker; `dayNote` adds a line under the day chips.

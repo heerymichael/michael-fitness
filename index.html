@@ -374,6 +374,30 @@ i.mk-mo{ background:var(--blue); }
 .overlay .acts{ display:flex; padding-bottom:var(--safe-b); }
 .overlay .acts button{ flex:1; padding:22px; font-family:var(--disp); font-weight:800; font-size:16px; background:#4a00ad; color:#fff; }
 .overlay .acts .primary{ background:#fff; color:var(--ink); }
+.metov{ background:var(--ink); }
+.metov .band{ height:auto; min-height:20%; justify-content:space-between; align-items:flex-end; gap:12px; padding-top:18px; }
+.metov .band .sub{ margin-top:6px; font-family:var(--disp); font-weight:800; font-size:20px; color:#fff; }
+.metov .band button{ padding:10px 14px; border:2px solid #fff; background:none; color:#fff; font:inherit; font-weight:800; font-size:13px; flex:none; }
+.metov .mid{ align-items:center; text-align:center; gap:26px; }
+.metov .clock{ font-size:clamp(84px,30vw,140px); }
+.metov.paused .clock{ opacity:.45; }
+.metov .beat{ display:flex; flex-direction:column; align-items:center; gap:22px; }
+#metov .mpulse.mbig{ background:transparent;  width:132px; height:132px; border-radius:50%; border:5px solid #fff; }
+#metov .mpulse.mbig.hit{ animation:metBig .22s ease-out; }
+@keyframes metBig{ 0%{ background:var(--red); border-color:var(--red); transform:scale(1.12); } 100%{ background:transparent; transform:scale(1); } }
+.metov .bpmrow{ display:flex; align-items:center; gap:18px; }
+.metov .bpmrow b{ display:block; font-family:var(--disp); font-weight:900; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; }
+.metov .bpmrow span{ display:block; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:.7; margin-top:4px; }
+.metov .bpmrow button{ width:64px; height:52px; border:2px solid #fff; background:none; color:#fff; font:inherit; font-weight:800; font-size:17px; }
+.metov .bpmrow button:disabled{ opacity:.3; }
+.metov .acts button{ background:#2a2a2a; }
+.metov.ready .band{ background:var(--gold); }
+.metov.ready .band .k, .metov.ready .band .sub{ color:var(--ink); }
+.metov.ready .band button{ border-color:var(--ink); color:var(--ink); }
+.metov.rest{ background:var(--purple); }
+.metov.rest .band{ background:#4a00ad; }
+.metov.rest .acts button{ background:#4a00ad; }
+.metov .acts button.primary, .metov.rest .acts button.primary{ background:#fff; color:var(--ink); }
 
 /* ---------- grids (joner) ---------- */
 .grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:12px 20px 0; }
@@ -606,6 +630,15 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
   <div class="band"><div class="k" id="ovKicker">Rest</div></div>
   <div class="mid"><div class="clock" id="ovClock">1:30</div><div class="next" id="ovNext"></div></div>
   <div class="acts"><button id="ovAdd">+30 sec</button><button class="primary" id="ovSkip">Skip</button></div>
+</div>
+<div class="overlay metov" id="metov">
+  <div class="band"><div><div class="k" id="metKick">Metronome</div><div class="sub" id="metSub"></div></div><button id="metHide">Hide</button></div>
+  <div class="mid">
+    <div class="clock" id="metClock">0:00</div>
+    <div class="beat" id="metBeat"><div class="mpulse mbig"></div>
+      <div class="bpmrow"><button id="metMinus" aria-label="5 slower">&minus;5</button><div><b id="metBpmBig">100</b><span>waves a min</span></div><button id="metPlus" aria-label="5 faster">+5</button></div></div>
+  </div>
+  <div class="acts"><button id="metPause">Pause</button><button class="primary" id="metDone">Set done</button></div>
 </div>
 <div class="vidov" id="vidov">
   <div class="vhead"><div class="k">Demo</div><b id="vidTitle"></b><button id="vidClose">Close</button></div>
@@ -2844,11 +2877,12 @@ document.addEventListener('click', keepAwake, {passive:true});
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ keepAwake(); if(running) tickStopwatch(); flushOutbox(); } });
 
 function beep(){
-  try{ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();
+  try{ var ctx=metCtx(); if(!ctx) return; var o=ctx.createOscillator(),g=ctx.createGain();
     o.type='square'; o.frequency.value=880; o.connect(g); g.connect(ctx.destination);
     g.gain.setValueAtTime(.001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.25,ctx.currentTime+.01); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.45);
     o.start(); o.stop(ctx.currentTime+.5); }catch(e){}
   if(navigator.vibrate) navigator.vibrate([180,90,180]);
+  setTimeout(function(){ if(!MET.on) audioRelax(); }, 1500);
 }
 
 /* ==================================================================
@@ -3268,29 +3302,44 @@ function stepOn(x,i){
 
 /* ---------- the work clock, on the page ---------- */
 var clkTimer=null;
-/* a station done as several timed sets (2 min, then 1 min…) times the set you're on */
-function clockSecs(b){
-  var x=b.ex[0];
-  if(b.ex.length===1 && isSeries(x) && x.sets[0].k==='check'){ var m=/^(\d+(?:\.\d+)?) min/.exec(x.sets[curSet(x,0)].t||''); if(m) return +m[1]*60; }
-  return b.clock;
+/* ---------- timed stations: set up, press Start, and it runs itself ---------- */
+/* a station whose sets are all "N min" of one move: get ready → work → rest → work … → rest → next station */
+function setSecs(x,k){ var m=/^(\d+(?:\.\d+)?) min/.exec((x.sets[k]||{}).t||''); return m ? +m[1]*60 : 0; }
+function isSeq(b){ return !!(b && b.clock && !b.mtn && b.ex.length===1 && b.ex[0].sets.length && b.ex[0].sets.every(function(st,k){ return st.k==='check' && setSecs(b.ex[0],k)>0; })); }
+function seqPlan(b){
+  var x=b.ex[0], m=x.sets.map(function(_,k){ return setSecs(x,k)/60; }), same=m.every(function(v){ return v===m[0]; });
+  var w = m.length===1 ? m[0]+' min' : same ? m.length+' x '+m[0]+' min' : m.join(' + ')+' min';
+  return w + (m.length>1 && b.restSec ? ', '+fmtRest(b.restSec)+' rest between' : '');
 }
+function fmtRest(sec){ return sec%60===0 ? (sec/60)+' min' : sec+' sec'; }
+var READY=5;
+function seqStart(b){
+  var x=b.ex[0], k=0; while(k<x.sets.length-1 && setDone(x,k)) k++;
+  ACT.clk={ i:ACT.i, seq:true, ph:'ready', set:k, end:Date.now()+READY*1000 };
+  save(K.act,ACT); keepAwake(); audioUnlock(); metCtx(); metOpen(); renderBlock(true); tickClock();
+}
+function clockSecs(b){ return b.clock; }
 function clockPanel(b){
-  var c = ACT.clk && ACT.clk.i===ACT.i ? ACT.clk : null, secs=clockSecs(b);
+  var c = ACT.clk && ACT.clk.i===ACT.i ? ACT.clk : null, seq=isSeq(b);
   var p=el('div','clk'+(c&&c.end&&!c.fin?' on':'')+(c&&c.fin?' end':''));
   if(!c){
-    var go=el('button','go','<span>Start '+fmtTime(secs)+' clock</span><small>'+(b.metro&&S.metroAuto!==false?'With metronome':'Counts down')+'</small>');
-    go.addEventListener('click', function(){ ACT.clk={ i:ACT.i, end:Date.now()+secs*1000, total:secs }; save(K.act,ACT); keepAwake(); if(b.metro && S.metroAuto!==false) metStart(b); renderBlock(true); tickClock(); });
+    var go = seq
+      ? el('button','go','<span>Start · '+esc(seqPlan(b))+'</span><small>'+(b.metro?'With metronome':'Runs itself')+'</small>')
+      : el('button','go','<span>Start '+fmtTime(b.clock)+' clock</span><small>Counts down</small>');
+    go.addEventListener('click', function(){
+      if(seq) return seqStart(b);
+      ACT.clk={ i:ACT.i, end:Date.now()+b.clock*1000, total:b.clock }; save(K.act,ACT); keepAwake(); renderBlock(true); tickClock();
+    });
     p.appendChild(go); return p;
   }
   var left = c.fin ? 0 : c.end ? (c.end-Date.now())/1000 : c.left;
   var run=el('div','run'); var dg=el('div','dg', fmtTime(Math.max(0,Math.ceil(left)))); dg.id='clkDigits'; run.appendChild(dg);
   if(!c.fin){
-    var pz=el('button',null, c.end?'Pause':'Resume');
-    pz.addEventListener('click', function(){ if(c.end){ c.left=(c.end-Date.now())/1000; c.end=null; metStop(); } else { c.end=Date.now()+c.left*1000; c.left=null; keepAwake(); if(b.metro && S.metroAuto!==false) metStart(b); } save(K.act,ACT); renderBlock(true); tickClock(); });
-    run.appendChild(pz);
+    var pz=el('button',null, c.end?'Pause':'Resume'); pz.addEventListener('click', function(){ clkToggle(b); }); run.appendChild(pz);
+    if(c.seq){ var fs=el('button',null,'Full screen'); fs.addEventListener('click', metOpen); run.appendChild(fs); }
   }
   var rs=el('button',null,'Reset');
-  rs.addEventListener('click', function(){ ACT.clk=null; metStop(); save(K.act,ACT); renderBlock(true); });
+  rs.addEventListener('click', function(){ ACT.clk=null; metStop(); metClose(); save(K.act,ACT); renderBlock(true); });
   run.appendChild(rs);
   p.appendChild(run); return p;
 }
@@ -3299,19 +3348,10 @@ function tickClock(){
   var c=ACT&&ACT.clk; if(!c||!c.end||c.fin) return;
   var left=(c.end-Date.now())/1000, d=$('clkDigits');
   if(d && ACT.i===c.i) d.textContent=fmtTime(Math.max(0,Math.ceil(left)));
+  if(c.seq) return seqTick(c,left);
   if(left<=0){
-    c.fin=true; metStop(); save(K.act,ACT); beep(); setTimeout(beep,600);
-    var b=ACT.blocks[c.i], sx=b && b.ex[0];
-    // timed sets of one station: tick the set, start the rest, line up the next set's clock
-    if(b && !b.mtn && b.ex.length===1 && isSeries(sx) && sx.sets[0].k==='check'){
-      var here=ACT.i===c.i, ci=here ? curSet(sx,0) : 0;
-      if(!here){ for(ci=0; ci<sx.sets.length && setDone(sx,ci); ci++); ci=Math.min(ci,sx.sets.length-1); }
-      var sk=setKey(sx,ci), sr=ACT.data[sk]||{}; sr.done=true; commit(sk,sr,sx.n,sx.sets[ci]);
-      if(ci<sx.sets.length-1) ACT.clk=null;
-      save(K.act,ACT);
-      if(here){ afterSetDone(sx,ci); stepOn(sx,ci); renderBlock(true); }
-      return;
-    }
+    c.fin=true; save(K.act,ACT); beep(); setTimeout(beep,600);
+    var b=ACT.blocks[c.i];
     // a timed single move (e.g. crawl for 5 minutes) counts as done when the clock runs out
     if(b && !b.mtn && b.ex.length===1 && b.ex[0].sets.length===1 && b.ex[0].sets[0].k==='check'){
       var x=b.ex[0], k=setKey(x,0), rec=ACT.data[k]||{}; rec.done=true; commit(k,rec,x.n,x.sets[0]);
@@ -3321,12 +3361,57 @@ function tickClock(){
   }
   clkTimer=setTimeout(tickClock,250);
 }
+function seqTick(c,left){
+  var b=ACT.blocks[c.i], x=b.ex[0], now=Date.now(), here=ACT.i===c.i;
+  if(left>0){
+    var sec=Math.ceil(left);
+    if(c.ph!=='work' && sec<=3 && c.pip!==sec){ c.pip=sec; pip(); }
+    metOvUpd(); clkTimer=setTimeout(tickClock,100); return;
+  }
+  c.pip=null;
+  if(c.ph==='ready' || (c.ph==='rest' && !c.nextBlock)){
+    c.ph='work'; c.end=now+setSecs(x,c.set)*1000; pip(true);
+    if(b.metro && S.metroAuto!==false) metStart(b);
+  } else if(c.ph==='work'){
+    var sk=setKey(x,c.set), sr=ACT.data[sk]||{}; sr.done=true; if(b.metro) sr.bpm=MET.bpm; commit(sk,sr,x.n,x.sets[c.set]);
+    if(ACT.cur) delete ACT.cur[c.i+':0'];
+    metStop(); beep(); setTimeout(beep,600);
+    if(c.set < x.sets.length-1){
+      c.set++;
+      if(b.restSec){ c.ph='rest'; c.end=now+b.restSec*1000; }
+      else { c.ph='work'; c.end=now+setSecs(x,c.set)*1000; if(b.metro && S.metroAuto!==false) metStart(b); }
+    } else if(ACT.blocks[c.i+1] && b.restSec){
+      c.ph='rest'; c.nextBlock=true; c.end=now+b.restSec*1000;
+    } else {
+      c.fin=true; save(K.act,ACT); metClose(); if(here) renderBlock(true); return;
+    }
+  } else if(c.ph==='rest' && c.nextBlock){
+    // rest before the next station is over: go to its page, ready to set up and start
+    pip(true); ACT.clk=null; metClose();
+    if(here){ ACT.i=c.i+1; }
+    save(K.act,ACT); renderBlock(); return;
+  }
+  save(K.act,ACT); if(here) renderBlock(true); metOpenRefresh(); clkTimer=setTimeout(tickClock,100);
+}
+function pip(hi){
+  var c=metCtx(); if(!c) return;
+  try{ var t=c.currentTime+.01, o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=hi?1320:880; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.5,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+(hi?.35:.15)); o.start(t); o.stop(t+.4); }catch(e){}
+}
 
 /* ---------- metronome (Becoming Bulletproof velocity waves) ---------- */
 var MET={ ctx:null, on:false, bpm:100, next:0, t:null };
 var MET_MIN=60, MET_MAX=120, MET_STEP=5;
 function metBpm(b){ var v=S.metroBpm; return (v>=MET_MIN && v<=MET_MAX && v%MET_STEP===0) ? v : b.metro[0].bpm; }
+var SIL_WAV='data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA', silEl=null;
+/* iPhone: ask for media playback so the silent switch doesn't mute the clicks */
+function audioUnlock(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  try{ if(!silEl){ silEl=new Audio(SIL_WAV); silEl.loop=true; silEl.setAttribute('playsinline',''); silEl.volume=0.01; } var pr=silEl.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+}
+function audioRelax(){ try{ if(silEl && !(ACT&&ACT.clk&&ACT.clk.seq&&!ACT.clk.fin)) silEl.pause(); }catch(e){} }
 function metCtx(){
+  audioUnlock();
   if(!MET.ctx){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; MET.ctx=new C(); }
   if(MET.ctx.state==='suspended') MET.ctx.resume();
   return MET.ctx;
@@ -3334,9 +3419,9 @@ function metCtx(){
 function metClick(t){
   var c=MET.ctx, o=c.createOscillator(), g=c.createGain();
   o.type='square'; o.frequency.value=1600; o.connect(g); g.connect(c.destination);
-  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.045);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.6,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.05);
   o.start(t); o.stop(t+.06);
-  setTimeout(function(){ var p=$('metPulse'); if(p){ p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit'); } }, Math.max(0,(t-c.currentTime)*1000));
+  setTimeout(function(){ if(!MET.on) return; document.querySelectorAll('.mpulse').forEach(function(p){ p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit'); }); }, Math.max(0,(t-c.currentTime)*1000));
 }
 function metLoop(){
   var c=MET.ctx; if(!MET.on||!c) return;
@@ -3349,14 +3434,59 @@ function metStart(b){
   if(MET.on) return metUpd();
   MET.on=true; MET.next=c.currentTime+.06; clearTimeout(MET.t); metLoop(); keepAwake(); metUpd();
 }
-function metStop(){ MET.on=false; clearTimeout(MET.t); metUpd(); }
-function metUpd(){ var p=$('metPlay'); if(p){ p.textContent = MET.on ? 'Stop metronome' : 'Start metronome'; p.classList.toggle('on',MET.on); } }
+function metStop(){ MET.on=false; clearTimeout(MET.t); audioRelax(); metUpd(); }
+function metUpd(){ var p=$('metPlay'); if(p){ p.textContent = MET.on ? 'Stop metronome' : 'Try metronome'; p.classList.toggle('on',MET.on); } }
+function metSet(v){ v=Math.max(MET_MIN,Math.min(MET_MAX,v)); S.metroBpm=v; save(K.set,S); MET.bpm=v; metOvUpd(); if(ACT) renderBlock(true); }
+function clkToggle(b){
+  var c=ACT.clk; if(!c||c.fin) return;
+  if(c.end){ c.left=(c.end-Date.now())/1000; c.end=null; metStop(); }
+  else { c.end=Date.now()+c.left*1000; c.left=null; keepAwake(); if(b.metro && S.metroAuto!==false && (!c.seq || c.ph==='work')) metStart(b); }
+  save(K.act,ACT); renderBlock(true); tickClock(); metOvUpd();
+}
+
+/* the full-screen run view */
+function metOpen(){ var c=ACT&&ACT.clk; if(!c||!c.seq||c.fin) return; $('metov').classList.add('on'); metOpenRefresh(); }
+function metOpenRefresh(){
+  var c=ACT&&ACT.clk, ov=$('metov'); if(!c||!c.seq||!ov.classList.contains('on')) return;
+  var b=ACT.blocks[c.i], x=b.ex[0], n=x.sets.length, setTxt=n>1?'Set '+(c.set+1)+' of '+n:'', mins=fmtTime(setSecs(x,c.set));
+  ov.classList.remove('ready','work','rest'); ov.classList.add(c.ph);
+  var kick, sub;
+  if(c.ph==='ready'){ kick='Get ready'; sub=x.n+(setTxt?' · '+setTxt:'')+' · '+mins; }
+  else if(c.ph==='work'){ kick='Work'+(setTxt?' · '+setTxt:''); sub=x.n; }
+  else if(c.nextBlock){ kick='Rest'; sub='Next station: '+ACT.blocks[c.i+1].t; }
+  else { kick='Rest'; sub='Next: '+x.n+' · '+setTxt+' · '+mins; }
+  $('metKick').textContent=kick; $('metSub').textContent=sub;
+  $('metBeat').style.display = b.metro && c.ph!=='rest' ? '' : 'none';
+  $('metPause').textContent = c.ph==='rest' ? '+30 sec' : (c.end ? 'Pause' : 'Resume');
+  $('metDone').textContent = c.ph==='ready' ? 'Go now' : c.ph==='work' ? 'Set done' : 'Skip rest';
+  metOvUpd();
+}
+function metClose(){ $('metov').classList.remove('on'); }
+function metOvUpd(){
+  if(!$('metov').classList.contains('on')) return;
+  var c=ACT&&ACT.clk, left=!c?0:c.fin?0:c.end?(c.end-Date.now())/1000:c.left;
+  $('metClock').textContent=fmtTime(Math.max(0,Math.ceil(left||0)));
+  $('metBpmBig').textContent=MET.bpm;
+  $('metMinus').disabled=MET.bpm<=MET_MIN; $('metPlus').disabled=MET.bpm>=MET_MAX;
+  var paused=!!(c && !c.end && !c.fin);
+  if(c && c.ph!=='rest') $('metPause').textContent=paused?'Resume':'Pause';
+  $('metov').classList.toggle('paused',paused);
+}
+$('metHide').addEventListener('click', metClose);
+$('metMinus').addEventListener('click', function(){ metSet(MET.bpm-MET_STEP); });
+$('metPlus').addEventListener('click', function(){ metSet(MET.bpm+MET_STEP); });
+$('metPause').addEventListener('click', function(){
+  var c=ACT&&ACT.clk, b=ACT&&ACT.blocks[ACT.i]; if(!c||!b) return;
+  if(c.ph==='rest'){ if(c.end) c.end+=30000; else c.left+=30; save(K.act,ACT); metOvUpd(); return; }
+  clkToggle(b);
+});
+$('metDone').addEventListener('click', function(){ var c=ACT&&ACT.clk; if(!c||c.fin) return metClose(); c.end=Date.now()-1; c.left=null; tickClock(); });
 function metroPanel(b){
   var bpm=metBpm(b); MET.bpm=bpm;
   var p=el('div','met');
-  var h=el('div','mh'); var pu=el('div','pulse'); pu.id='metPulse'; h.appendChild(pu); h.appendChild(el('small',null,'Metronome'));
+  var h=el('div','mh'); var pu=el('div','pulse mpulse'); h.appendChild(pu); h.appendChild(el('small',null,'Metronome'));
   h.appendChild(el('div','bpm', bpm+'<span>a min</span>')); p.appendChild(h);
-  function setBpm(v){ v=Math.max(MET_MIN,Math.min(MET_MAX,v)); S.metroBpm=v; save(K.set,S); MET.bpm=v; renderBlock(true); }
+  function setBpm(v){ metSet(v); }
   // build up 5 at a time from 60 to the standard (towels 100, rope 90)
   var r=el('div','mr');
   var mi=el('button','adj','&minus;5'); mi.setAttribute('aria-label','5 slower'); mi.disabled=bpm<=MET_MIN; mi.addEventListener('click',function(){ setBpm(bpm-MET_STEP); }); r.appendChild(mi);
@@ -3369,11 +3499,11 @@ function metroPanel(b){
   var r2=el('div','mr');
   b.metro.forEach(function(o){ var bt=el('button','pre'+(o.bpm===bpm?' on':''), esc(o.l)+' goal '+o.bpm); bt.addEventListener('click',function(){ setBpm(o.bpm); }); r2.appendChild(bt); });
   p.appendChild(r2);
-  var play=el('button','play'+(MET.on?' on':''), MET.on?'Stop metronome':'Start metronome'); play.id='metPlay';
+  var play=el('button','play'+(MET.on?' on':''), MET.on?'Stop metronome':'Try metronome'); play.id='metPlay';
   play.addEventListener('click', function(){ if(MET.on) metStop(); else metStart(b); });
   p.appendChild(play);
   var au=S.metroAuto!==false;
-  var hint=el('div','hint', (au?'Runs with the clock. ':'')+'One wave per click. Your speed is remembered between sessions. iPhone: silent switch off.');
+  var hint=el('div','hint', 'Set your speed, then press Start above: the clicks run with each work period and stop for rests. One wave per click; your speed is remembered.');
   p.appendChild(hint);
   return p;
 }
