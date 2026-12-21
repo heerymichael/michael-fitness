@@ -68,7 +68,7 @@ exempt from the seven-day storage clearout that hits ordinary tabs.
 ## Updating
 
 **Bump `CACHE` in `sw.js` every time you change `index.html`.** It is currently
-`mf-v25`; make it `mf-v26`, and so on. If you skip this, your phone keeps
+`mf-v26`; make it `mf-v27`, and so on. If you skip this, your phone keeps
 serving the cached old version. After pushing, close the app fully from the app
 switcher and reopen it, twice if needed.
 
@@ -195,3 +195,11 @@ gives you a copy any time; the Sheet sync is the better backup.
 - A block with `metro:[{l,bpm}]` gets a metronome (60-120 a minute in steps of 5, presets as goals, remembered in settings as `metroBpm`) that clicks during work periods only; the bpm is saved with each set. Velocity Wave uses it.
 - iPhone sound: the app sets `navigator.audioSession.type='playback'` and plays a silent looping clip while a station runs, so the silent switch doesn't mute the clicks.
 - Programmes whose phases are one week each get a plain "Week of N" picker; `dayNote` adds a line under the day chips.
+
+## Timer screens (run mode, Dec 2026)
+Sessions now open as full-screen timer screens by default (`S.runMode`, switch to List in Settings, or tap List mid-session).
+- `runBuild()` turns `ACT.blocks` into steps: `list` (warm-up tick list), `work` (kinds `timed` for "N min/sec" checks, `stopwatch` for time sets, `manual` for reps/weights), `rest` (countdown from `restSec`, or open with 30s/60s/2m when the programme's `restMode` is manual or there's nothing to time), `block` (mountains, AMRAPs and other clocked blocks, shown in a card), `done` (summary, notes, Save).
+- Supersets run one exercise at a time with the between-exercise rest, then the round rest. Loads and reps are logged on the rest screen that follows, pre-filled from the target, the previous set or last session (carries from `{bw:N}` if bodyweight is set).
+- Timed work gets a 5-second get-ready only when no counted rest came before it. Loud clicks in the last 5 seconds of every countdown and a loud double tone at each switch; no spoken count. The metronome runs during timed work on `metro` blocks.
+- `ACT.run` keeps the place `{ i, ph, end, left, t0 }`, so a reload or Resume picks it up.
+- Home has a NEXT card for the programme you're on (`S.programme` + `S.pos`), opening the week/day screen pre-set, now with a preview of the session.

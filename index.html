@@ -488,6 +488,88 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
   opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:120; white-space:nowrap; }
 .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
 :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+/* ---------- run mode: the session as full-screen work / rest screens ---------- */
+.run{ position:fixed; inset:0; z-index:80; display:none; flex-direction:column; background:var(--ink); color:#fff; padding-top:var(--safe-t); }
+.run.on{ display:flex; }
+.run .rband{ background:var(--red); padding:12px 22px 16px; flex:none; }
+.run .rtop{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.run .rtop button{ padding:8px 12px; border:2px solid currentColor; background:none; color:inherit; font:inherit; font-weight:800; font-size:13px; flex:none; }
+.run .rtop button:disabled{ opacity:.3; }
+.run .rprog{ flex:1; display:flex; gap:3px; }
+.run .rprog i{ flex:1; height:5px; background:currentColor; opacity:.22; }
+.run .rprog i.d{ opacity:1; } .run .rprog i.c{ opacity:.6; }
+.run .rk{ font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.9; }
+.run .rh{ font-family:var(--disp); font-weight:900; font-size:34px; line-height:1.02; letter-spacing:-.01em; margin-top:6px; }
+.run .rsub{ font-size:15px; font-weight:600; margin-top:6px; opacity:.92; }
+.run .rsub:empty{ display:none; }
+.run .rmid{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; padding:10px 22px; text-align:center; }
+.run .rclock{ font-family:var(--disp); font-weight:900; font-size:clamp(96px,34vw,140px); letter-spacing:-.06em; line-height:.85; font-variant-numeric:tabular-nums; }
+.run .rclock.small{ font-size:56px; }
+.run .rclock:empty{ display:none; }
+.run .rtarget{ font-family:var(--disp); font-weight:900; font-size:56px; line-height:1; letter-spacing:-.03em; }
+.run .rtarget.long{ font-size:30px; line-height:1.1; letter-spacing:-.01em; }
+.run .rof{ font-size:13px; font-weight:800; letter-spacing:.12em; opacity:.75; text-transform:uppercase; }
+.run .rof:empty{ display:none; }
+.run.paused .rclock{ opacity:.45; }
+.run .rpills{ display:flex; gap:8px; }
+.run .rpills button{ padding:10px 14px; border:2px solid #fff; background:none; color:#fff; font:inherit; font-weight:800; font-size:14px; }
+.run .rbig{ padding:18px 28px; border:0; background:#fff; color:var(--ink); font-family:var(--disp); font-weight:900; font-size:22px; }
+.run .rbpm{ display:flex; align-items:center; gap:18px; }
+.run .rbpm button{ width:62px; height:50px; border:2px solid #fff; background:none; color:#fff; font:inherit; font-weight:800; font-size:16px; }
+.run .rbpm button:disabled{ opacity:.3; }
+.run .rbpm b{ display:block; font-family:var(--disp); font-weight:900; font-size:42px; line-height:1; }
+.run .rbpm small{ display:block; font-size:11px; font-weight:800; letter-spacing:.12em; opacity:.7; margin-top:4px; }
+.run .mpulse.rpulse{ width:110px; height:110px; border-radius:50%; border:5px solid #fff; }
+.run .mpulse.rpulse.hit{ animation:metBig .22s ease-out; }
+.run .rcard{ margin:0 22px 14px; background:#fff; color:var(--ink); padding:14px; overflow:auto; max-height:46vh; flex:none; }
+.run .rcard:empty{ display:none; }
+.run.tall .rcard{ flex:1; max-height:none; min-height:0; }
+.run.tall .rmid{ flex:none; padding:14px 22px 12px; }
+.run .rup{ margin:0 22px 14px; border:2px solid rgba(255,255,255,.4); padding:11px 14px; display:flex; justify-content:space-between; gap:10px; font-weight:700; font-size:14px; flex:none; }
+.run .rup:empty{ display:none; }
+.run .racts{ display:flex; flex:none; padding-bottom:var(--safe-b); background:inherit; }
+.run .racts button{ flex:1; padding:22px 10px; border:0; background:rgba(255,255,255,.14); color:#fff; font-family:var(--disp); font-weight:800; font-size:17px; }
+.run .racts .primary{ background:#fff; color:var(--ink); }
+.run .racts button[hidden]{ display:none; }
+/* phases */
+.run.rest{ background:var(--purple); } .run.rest .rband{ background:#4a00ad; }
+.run.list{ background:var(--blue); } .run.list .rband{ background:#003a91; }
+.run.ready{ background:var(--ink); } .run.ready .rband{ background:var(--gold); color:var(--ink); }
+.run.done{ background:var(--paper); color:var(--ink); } .run.done .rband{ background:var(--green); color:#fff; }
+.run.done .racts button{ background:var(--wash); color:var(--ink); } .run.done .racts .primary{ background:var(--ink); color:#fff; }
+.run.done .rcard{ border:2px solid var(--ink); }
+/* card contents */
+.rcard .ck{ font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); margin-bottom:10px; }
+.rcard .lg{ padding:10px 0; border-top:2px solid var(--wash); }
+.rcard .lg:first-of-type{ border-top:0; padding-top:0; }
+.rcard .lg > b{ display:block; font-size:15px; margin-bottom:8px; }
+.rcard .lrow{ display:flex; gap:8px; flex-wrap:wrap; }
+.rcard .stp{ display:flex; align-items:center; border:2px solid var(--ink); }
+.rcard .stp button{ width:40px; height:44px; border:0; background:var(--wash); font:inherit; font-weight:800; font-size:18px; color:var(--ink); }
+.rcard .stp span{ min-width:58px; text-align:center; font-family:var(--disp); font-weight:900; font-size:20px; padding:0 4px; }
+.rcard .stp span small{ font-family:var(--body); font-size:11px; font-weight:700; color:var(--mute); margin-left:3px; }
+.rcard .chq{ margin-top:10px; font-weight:800; font-size:14px; }
+.rcard .chs{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin-top:6px; }
+.rcard .chs button{ border:2px solid var(--ink); background:#fff; padding:11px 4px; font:inherit; font-weight:800; font-size:13.5px; color:var(--ink); }
+.rcard .chs button.on{ background:var(--ink); color:#fff; }
+.rcard .how{ font-size:14px; line-height:1.45; color:var(--ink); }
+.rcard .how + .vid, .rcard .vidrow{ margin-top:10px; }
+.rcard .sumrow{ display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:2px solid var(--wash); font-size:14.5px; font-weight:700; }
+.rcard .sumrow:first-of-type{ border-top:0; padding-top:0; }
+.rcard .sumrow span:last-child{ text-align:right; color:var(--mute); }
+.rcard textarea{ width:100%; margin-top:12px; border:2px solid var(--ink); font:inherit; font-size:15px; padding:10px; height:70px; resize:none; }
+.rcard .wlist, .rcard .counter, .rcard .mtn, .rcard .recipe, .rcard .ex{ margin-left:0; margin-right:0; }
+.runback{ display:block; width:calc(100% - 44px); margin:14px 22px 0; padding:14px; border:2px solid var(--ink); background:var(--ink); color:#fff; font:inherit; font-weight:800; font-size:15px; }
+.nextcard{ display:block; width:100%; text-align:left; background:var(--ink); color:#fff; padding:16px 18px; border:2px solid var(--ink); }
+.nextcard .tg{ display:inline-block; background:var(--lime); color:var(--ink); font-weight:800; font-size:11.5px; letter-spacing:.14em; padding:4px 8px; }
+.nextcard b{ display:block; font-family:var(--disp); font-weight:900; font-size:26px; line-height:1.05; margin-top:12px; letter-spacing:-.01em; }
+.nextcard .w{ display:block; font-size:15px; font-weight:700; margin-top:5px; }
+.nextcard .l{ display:block; font-size:13px; color:var(--soft); margin-top:6px; line-height:1.4; }
+.wkprev{ border:2px solid var(--ink); background:var(--card); }
+.wkprev div{ display:flex; justify-content:space-between; gap:10px; padding:9px 12px; border-top:2px solid var(--wash); font-size:13.5px; font-weight:700; }
+.wkprev div:first-child{ border-top:0; }
+.wkprev div span:last-child{ color:var(--mute); text-align:right; }
+.run .rtarget:empty{ display:none; }
 </style>
 </head>
 <body>
@@ -501,6 +583,7 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
       <div class="pad"><button class="wkstrip" id="wkStrip" aria-label="Open calendar"></button><div class="daterow" id="dateRow"><div class="k">Logging for</div><input type="date" id="logDate"><div class="mute" id="logDateLab">Today</div></div></div>
       <div class="pad t1stack">
         <button class="resume" id="resumeBtn" hidden></button>
+        <button class="nextcard" id="nextBtn" hidden></button>
         <button class="big" id="t1-strength"><div class="foot"><span class="mk red">Strength</span><span class="arr">→</span></div></button>
         <button class="big" id="t1-cardio"><div class="foot"><span class="mk green">Cardio</span><span class="arr">→</span></div></button>
         <button class="big" id="t1-mob"><div class="foot"><span class="mk blue">Mobility</span><span class="arr">→</span></div></button>
@@ -639,6 +722,14 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
       <div class="bpmrow"><button id="metMinus" aria-label="5 slower">&minus;5</button><div><b id="metBpmBig">100</b><span>waves a min</span></div><button id="metPlus" aria-label="5 faster">+5</button></div></div>
   </div>
   <div class="acts"><button id="metPause">Pause</button><button class="primary" id="metDone">Set done</button></div>
+</div>
+<div class="run" id="run" role="dialog" aria-label="Workout">
+  <div class="rband"><div class="rtop"><button id="rBack" aria-label="Previous step">&lsaquo; Back</button><div class="rprog" id="rProg"></div><button id="rList">List</button></div>
+  <div class="rk" id="rKick"></div><div class="rh" id="rTitle"></div><div class="rsub" id="rSub"></div></div>
+  <div class="rmid"><div class="rtarget" id="rTarget"></div><div class="rclock" id="rClock"></div><div class="rof" id="rOf"></div><div id="rExtra" style="display:flex;flex-direction:column;align-items:center;gap:16px"></div></div>
+  <div class="rcard" id="rCard"></div>
+  <div class="rup" id="rUp"></div>
+  <div class="racts"><button id="rLeft"></button><button class="primary" id="rRight"></button></div>
 </div>
 <div class="vidov" id="vidov">
   <div class="vhead"><div class="k">Demo</div><b id="vidTitle"></b><button id="vidClose">Close</button></div>
@@ -2904,7 +2995,7 @@ function goBack(){
   if(id==='t1') renderT1();
   show(id, true);
 }
-function home(){ STACK=['t1']; renderT1(); show('t1', true); }
+function home(){ STACK=['t1']; var rn=$('run'); if(rn && rn.classList.contains('on')){ rn.classList.remove('on'); clearTimeout(runTimer); metStop(); } renderT1(); show('t1', true); }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click', goBack); });
 function sizeBars(){
   var v=document.querySelector('.view.on'); if(!v) return;
@@ -2934,7 +3025,25 @@ function renderT1(){
     var sub = ACT.move ? MOVEMENT[ACT.move].name : ACT.programme ? (wlabel(ACT.workout, ACT.programme)+' · Week '+ACT.week) : (ACT.challenges||[]).map(function(c){ return CHALLENGES[c].name; }).join(' · ');
     rb.innerHTML = '<div><b>Resume session</b><span>'+esc(nm+' · '+sub)+'</span></div><span style="font-size:22px;font-weight:800">&rarr;</span>';
   } else rb.hidden=true;
+  // NEXT: the next session of the programme you're on
+  var nb=$('nextBtn'), nx=nextUp();
+  if(!ACT && nx){
+    nb.hidden=false;
+    nb.innerHTML='<span class="tg">NEXT</span><b>'+esc(nx.p.name)+'</b><span class="w">'+esc((nx.p.weeks>1?'Week '+nx.week+' · ':'')+wlabel(nx.day, nx.id))+'</span><span class="l">'+esc(nx.list)+'</span>';
+  } else nb.hidden=true;
 }
+function nextUp(){
+  var id=S.programme, p=PROGRAMMES[id]; if(!p) return null;
+  var used = SES.some(function(x){ return x.programme===id; }) || (S.pos && S.pos[id]);
+  if(!used) return null;
+  var pos=posFor(id), ph=phaseForWeek(p, pos.week), list=(ph.workouts[pos.next]||[]).map(function(b){ return b.t.replace(/ · .*$/,''); });
+  return { id:id, p:p, week:pos.week, day:pos.next, list:list.join(' · ') };
+}
+$('nextBtn').addEventListener('click', function(){
+  var nx=nextUp(); if(!nx) return;
+  newPick('strength'); PICK.coach=nx.p.coach||null; PICK.programme=nx.id; PICK.week=nx.week; PICK.day=nx.day;
+  renderWeek(); STACK=['t1']; show('wk');
+});
 $('logDate').addEventListener('change', function(){
   var today=isoDay(new Date()), v=this.value;
   if(!v || v>today){ v=today; }
@@ -2944,7 +3053,7 @@ $('logDate').addEventListener('change', function(){
 $('t1-strength').addEventListener('click', function(){ newPick('strength'); renderT2(); show('t2'); });
 $('t1-cardio').addEventListener('click', function(){ newPick('cardio'); renderT2(); show('t2'); });
 $('t1-mob').addEventListener('click', function(){ newPick('mobility'); renderMobHub(); show('mobhub'); });
-$('resumeBtn').addEventListener('click', function(){ if(ACT){ STACK=['t1','session']; show('session'); renderBlock(); keepAwake(); } });
+$('resumeBtn').addEventListener('click', function(){ if(ACT){ STACK=['t1','session']; show('session'); renderBlock(); keepAwake(); if(runOn()) runOpen(); } });
 $('toMore').addEventListener('click', function(){ renderMore(); show('more'); });
 
 /* ---------- Tier 2 ---------- */
@@ -3071,6 +3180,12 @@ function renderWeek(){
   var c3=el('div','chips');
   p.order.forEach(function(L){ var b=el('button','chip2'+(L===PICK.day?' on gold':''), L); b.addEventListener('click',function(){ PICK.day=L; renderWeek(); }); c3.appendChild(b); });
   f3.appendChild(c3); if(p.dayNote) f3.appendChild(el('div','mute', esc(p.dayNote))); w.appendChild(f3);
+
+  var pv=el('div','fieldrow'); pv.appendChild(el('div','k','The session'));
+  var box=el('div','wkprev'), wu=(ph.warmups&&ph.warmups[PICK.day])||ph.warmup;
+  if(wu && wu.length){ var r0=el('div'); r0.appendChild(el('span',null,'Warm-up')); r0.appendChild(el('span',null, wu.length+' moves')); box.appendChild(r0); }
+  (ph.workouts[PICK.day]||[]).forEach(function(b){ var r1=el('div'); r1.appendChild(el('span',null,esc(b.t))); r1.appendChild(el('span',null, b.ex.length>1 ? esc(b.ex.map(function(x){ return (x.c?x.c+' ':'')+x.n; }).slice(0,3).join(', ')+(b.ex.length>3?'…':'')) : '')); box.appendChild(r1); });
+  pv.appendChild(box); w.appendChild(pv);
 
   var isNext = PICK.week===pos.week && PICK.day===pos.next;
   var done=SES.filter(function(s){ return s.programme===PICK.programme && s.week===PICK.week && s.workout===PICK.day; }).length;
@@ -3218,6 +3333,7 @@ function startSession(){
   if(!ACT.blocks.length){ toast('Nothing to do'); ACT=null; return; }
   save(K.act, ACT); keepAwake();
   STACK=['t1','session']; show('session'); renderBlock();
+  if(runOn()) runOpen(0); else $('run').classList.remove('on');
 }
 
 function isPaired(b){ return !!b && (b.pair===true || /^Superset/i.test(b.t)) && b.ex && b.ex.length>=2 && b.ex.every(function(x){ return x.sets&&x.sets.length; }); }
@@ -3236,8 +3352,9 @@ function renderBlock(keep){
   var head=el('div','blockhead'); head.appendChild(el('div','k',(ACT.i+1)+' of '+ACT.blocks.length));
   var h2=el('h2'); h2.innerHTML='<span class="mk '+(b.chal?'purple':b.warm?'ink':ACT.move?'blue':'red')+'" style="font-size:inherit">'+esc(b.t)+'</span>'; head.appendChild(h2);
   wrap.appendChild(head);
+  if(runOn()){ var rb=el('button','runback','Back to the timer screens'); rb.addEventListener('click', function(){ if(ACT.run && RUN && RUN[ACT.run.i] && RUN[ACT.run.i].bi===ACT.i) runOpen(); else runOpenAtBlock(ACT.i); }); wrap.appendChild(rb); }
   if(b.rest) wrap.appendChild(el('div','restnote', esc(bwText(b.rest))));
-  if(MET.on && !b.metro) metStop();
+  if(MET.on && !b.metro && !($('run').classList.contains('on'))) metStop();
   if(b.clock) wrap.appendChild(clockPanel(b));
   if(b.metro) wrap.appendChild(metroPanel(b));
   if(b.mtn) renderMountain(b, wrap);
@@ -3258,6 +3375,7 @@ function renderBlock(keep){
   $('btnNext').textContent = ACT.i===ACT.blocks.length-1 ? 'Finish' : 'Next';
   if(keep) window.scrollTo(0,y); else window.scrollTo(0,0);
   setTimeout(sizeBars,0);
+  if($('run').classList.contains('on') && ACT.run && RUN) runPaint();
 }
 
 /* ---------- one set (or one superset round) at a time ---------- */
@@ -3327,7 +3445,7 @@ function clockPanel(b){
       ? el('button','go','<span>Start · '+esc(seqPlan(b))+'</span><small>'+(b.metro?'With metronome':'Runs itself')+'</small>')
       : el('button','go','<span>Start '+fmtTime(b.clock)+' clock</span><small>Counts down</small>');
     go.addEventListener('click', function(){
-      if(seq) return seqStart(b);
+      if(seq) return runOn() ? runOpenAtBlock(ACT.i) : seqStart(b);
       ACT.clk={ i:ACT.i, end:Date.now()+b.clock*1000, total:b.clock }; save(K.act,ACT); keepAwake(); renderBlock(true); tickClock();
     });
     p.appendChild(go); return p;
@@ -3409,7 +3527,7 @@ function audioUnlock(){
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   try{ if(!silEl){ silEl=new Audio(SIL_WAV); silEl.loop=true; silEl.setAttribute('playsinline',''); silEl.volume=0.01; } var pr=silEl.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
 }
-function audioRelax(){ try{ if(silEl && !(ACT&&ACT.clk&&ACT.clk.seq&&!ACT.clk.fin)) silEl.pause(); }catch(e){} }
+function audioRelax(){ try{ if($('run') && $('run').classList.contains('on')) return; if(silEl && !(ACT&&ACT.clk&&ACT.clk.seq&&!ACT.clk.fin)) silEl.pause(); }catch(e){} }
 function metCtx(){
   audioUnlock();
   if(!MET.ctx){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; MET.ctx=new C(); }
@@ -3676,6 +3794,7 @@ function tickStopwatch(){ if(!running) return; running.btn.innerHTML='<span>'+fm
 /* automatic rest */
 function afterSetDone(x, i){
   if(!ACT||S.autoRest===false) return;
+  if($('run').classList.contains('on')) return;
   var b=ACT.blocks[ACT.i]; if(!b||b.warm||b.chal) return;
   if(ACT.programme && (PROGRAMMES[ACT.programme]||{}).restMode==='manual') return;
   var idx=b.ex.indexOf(x); if(idx===-1) return;
@@ -3725,6 +3844,451 @@ $('ovAdd').addEventListener('click', function(){ if(restEnd){ restEnd+=30000; ti
 $('overlay').addEventListener('click', function(e){ if(e.target===this) endRest(); });
 document.querySelectorAll('.restbar [data-rest]').forEach(function(b){ b.addEventListener('click', function(){ startRest(parseInt(b.dataset.rest,10),''); keepAwake(); }); });
 
+/* ==================================================================
+   RUN MODE: the session as one flow of full-screen work and rest screens.
+   Steps are worked out from ACT.blocks each time (they never change mid-session);
+   ACT.run keeps where you are: { i, ph, end, left, t0 }.
+   ================================================================== */
+var RUN=null, runTimer=null;
+function runOn(){ return S.runMode!==false; }
+
+/* timing and logging rules */
+function durSecs(t){
+  t=String(t||'').trim();
+  var m=/^(\d+(?:\.\d+)?)\s*(min|mins|minutes?|sec|secs|seconds?|s)$/i.exec(t);
+  if(!m) return 0;
+  return /^m/i.test(m[2]) ? +m[1]*60 : +m[1];
+}
+function loadName(n){ return /carry|farmer|suitcase|bear hug|goblet|ruck|sandbag/i.test(n||''); }
+function logKinds(b, x, st){
+  var f=[];
+  if(st.k==='wr') f.push('kg','reps');
+  else if(st.k==='reps' && !/^(rounds|cycles)$/.test(st.u||'')) f.push('reps');
+  else if(st.k==='check' && durSecs(st.t)){
+    if(loadName(x.n)) f.push('kg');
+    if(b.metro) f.push('held');
+  }
+  return f;
+}
+function workKind(st){ if(st.k==='time') return 'stopwatch'; if(st.k==='check' && durSecs(st.t)) return 'timed'; return 'manual'; }
+
+function runBuild(){
+  var steps=[], blocks=ACT.blocks;
+  var manual=(ACT.programme && (PROGRAMMES[ACT.programme]||{}).restMode==='manual') || S.autoRest===false;
+  function rest(bi, secs, logs, extra){
+    var r={ t:'rest', bi:bi, secs:manual&&!(extra&&extra.forced)?0:(secs||0), logs:logs||[] };
+    for(var k in extra||{}) r[k]=extra[k];
+    if(!r.secs && !r.logs.length && !manual) return;     // nothing to wait for or log
+    steps.push(r);
+  }
+  blocks.forEach(function(b, bi){
+    var last=bi===blocks.length-1, pend=[];
+    if(isChecklist(b)) steps.push({ t:'list', bi:bi });
+    else if(b.mtn || isAmrap(b) || (b.clock && !isSeq(b))) steps.push({ t:'block', bi:bi, secs:b.clock||0 });
+    else if(isPaired(b)){
+      var R=roundsIn(b), rb=restBetween(b);
+      for(var r=0;r<R;r++){
+        var xs=b.ex.filter(function(x){ return x.sets[r]; }), logs=[];
+        xs.forEach(function(x,k){
+          var xi=b.ex.indexOf(x), st=x.sets[r];
+          steps.push({ t:'work', bi:bi, xi:xi, si:r, kind:workKind(st), secs:durSecs(st.t), round:r, rounds:R });
+          if(logKinds(b,x,st).length) logs.push([xi,r]);
+          if(k<xs.length-1 && rb) steps.push({ t:'rest', bi:bi, secs:manual?0:rb, logs:[], short:true });
+        });
+        if(r<R-1) rest(bi, b.restSec, logs, { label:'Round '+(r+2)+' of '+R });
+        else pend=logs;
+      }
+    } else {
+      b.ex.forEach(function(x, xi){
+        if(!x.sets || !x.sets.length) return;
+        var one = x.sets.length>1 && !isSeries(x);           // e.g. Load + Reps: one go, logged together
+        var n = one ? 1 : x.sets.length;
+        for(var si=0; si<n; si++){
+          var st=x.sets[si];
+          steps.push({ t:'work', bi:bi, xi:xi, si:si, kind:one?'manual':workKind(st), secs:one?0:durSecs(st.t), all:one });
+          var logs=[];
+          if(one) x.sets.forEach(function(s2,k){ if(logKinds(b,x,s2).length) logs.push([xi,k]); });
+          else if(logKinds(b,x,st).length) logs.push([xi,si]);
+          var lastSet = si===n-1 && xi===b.ex.length-1;
+          if(!lastSet) rest(bi, b.warm||b.chal?0:b.restSec, logs);
+          else pend=logs;
+        }
+      });
+    }
+    if(!last) rest(bi, b.warm||b.chal?0:b.restSec, pend, { nextBlock:bi+1 });
+    else if(pend.length) rest(bi, 0, pend, { final:true });
+  });
+  steps.push({ t:'done' });
+  return steps;
+}
+
+/* sounds: loud clicks for the last seconds, a loud double tone at each switch */
+function loudTone(f, len, vol, type, when){
+  var c=metCtx(); if(!c) return;
+  if(!RUN_COMP){ RUN_COMP=c.createDynamicsCompressor(); RUN_COMP.threshold.value=-30; RUN_COMP.ratio.value=12; RUN_COMP.connect(c.destination); }
+  try{ var t=c.currentTime+.01+(when||0), o=c.createOscillator(), g=c.createGain(); o.type=type||'square'; o.frequency.value=f; o.connect(g); g.connect(RUN_COMP);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||1,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.start(t); o.stop(t+len+.05); }catch(e){}
+}
+var RUN_COMP=null;
+function runClick(){ loudTone(2200,.05,1,'square'); loudTone(1100,.06,.8,'square'); if(navigator.vibrate) navigator.vibrate(30); }
+function runSwitch(){ loudTone(1320,.22,1,'square'); loudTone(1760,.3,1,'square',.24); if(navigator.vibrate) navigator.vibrate([250,90,250]); setTimeout(function(){ if(!MET.on) audioRelax(); },1500); }
+
+/* open, move, close */
+function runOpen(i){
+  if(!ACT) return;
+  RUN=runBuild();
+  if(i==null) i = ACT.run ? ACT.run.i : 0;
+  i=Math.max(0,Math.min(i,RUN.length-1));
+  audioUnlock(); keepAwake();
+  $('run').classList.add('on');
+  if(ACT.run && ACT.run.i===i) runPaint(); else runGo(i);
+  runTick();
+}
+function runHide(){ $('run').classList.remove('on'); clearTimeout(runTimer); metStop(); if(ACT){ renderBlock(); } }
+function runCur(){ return RUN && ACT && ACT.run ? RUN[ACT.run.i] : null; }
+function runGo(i, opts){
+  opts=opts||{};
+  var prev=RUN[i-1], s=RUN[i]; if(!s) return;
+  metStop();
+  var now=Date.now(), r={ i:i, ph:null, end:null, left:null, t0:now };
+  if(s.t==='work' && s.kind==='timed'){
+    var afterCount = prev && prev.t==='rest' && prev.secs>0 && !opts.paused;
+    if(opts.paused){ r.ph='work'; r.left=s.secs; }
+    else if(afterCount){ r.ph='work'; r.end=now+s.secs*1000; }
+    else { r.ph='ready'; r.end=now+5000; }
+  } else if(s.t==='block' && s.secs){
+    r.ph='ready'; if(opts.paused) r.left=5; else r.end=now+5000;
+  } else if(s.t==='rest' && s.secs){ r.ph='rest'; if(opts.paused) r.left=s.secs; else r.end=now+s.secs*1000; }
+  else r.ph = s.t==='rest' ? 'open' : s.t;
+  ACT.run=r;
+  if(s.bi!=null){ ACT.i=s.bi; }
+  if(r.ph==='work' && r.end) runStartWork(s);
+  save(K.act,ACT); runPaint(); runTick();
+}
+function runNext(){ var s=runCur(); if(!s) return; if(ACT.run.i<RUN.length-1) runGo(ACT.run.i+1); }
+function runStartWork(s){
+  var b=ACT.blocks[s.bi];
+  if(b && b.metro && s.t==='work' && S.metroAuto!==false) metStart(b);
+}
+
+/* mark a set done (filling in sensible defaults so a rest card shows them) */
+function runMark(bi, xi, si, extra){
+  var b=ACT.blocks[bi], x=b.ex[xi], st=x.sets[si], key=setKey(x,si), rec=ACT.data[key]||{};
+  rec.done=true; for(var k in extra||{}) rec[k]=extra[k];
+  commit(key, rec, x.n, st);
+}
+function lastWeight(x, si){
+  for(var k=si-1;k>=0;k--){ var r=ACT.data[setKey(x,k)]; if(r&&r.weight!=null) return r.weight; }
+  for(var i=SES.length-1;i>=0;i--){ var es=SES[i].entries||[]; for(var j=es.length-1;j>=0;j--){ if(es[j].n===x.n && es[j].weight!=null) return es[j].weight; } }
+  var m=/\{bw:(\d+)\}/.exec(x.note||''), bw=S.bodyweight;
+  if(m && bw){ var st=S.unit==='lb'?5:2.5; return Math.round(bw*m[1]/100/st)*st; }
+  return null;
+}
+function targetReps(t){ var m=/(\d+)/.exec(String(t||'')); return m?+m[1]:null; }
+
+/* the clock */
+function runLeft(){ var r=ACT&&ACT.run; if(!r) return 0; return r.end ? (r.end-Date.now())/1000 : (r.left!=null ? r.left : 0); }
+function runTick(){
+  clearTimeout(runTimer);
+  if(!ACT||!ACT.run||!$('run').classList.contains('on')) return;
+  var r=ACT.run, s=RUN[r.i], c=$('rClock');
+  if(r.end){
+    var left=runLeft(), sec=Math.ceil(left);
+    if(sec<=5 && sec>=1 && r.click!==sec){ r.click=sec; runClick(); }
+    if(left<=0){ return runPhaseEnd(); }
+    c.textContent=fmtTime(sec);
+  } else if(s && s.t==='work' && s.kind==='stopwatch'){
+    c.textContent = r.sw ? fmtTime((Date.now()-r.sw)/1000) : '0:00';
+  } else if((s && s.t==='work' && s.kind==='manual') || r.ph==='open'){
+    c.textContent=fmtTime((Date.now()-r.t0)/1000);
+  }
+  runTimer=setTimeout(runTick,200);
+}
+function runPhaseEnd(){
+  var r=ACT.run, s=RUN[r.i], now=Date.now(); r.click=null;
+  runSwitch();
+  if(r.ph==='ready'){
+    if(s.t==='block'){ r.ph='block'; r.end=now+s.secs*1000; }
+    else { r.ph='work'; r.end=now+s.secs*1000; runStartWork(s); }
+    save(K.act,ACT); runPaint(); return runTick();
+  }
+  if(r.ph==='work'){
+    metStop();
+    var b=ACT.blocks[s.bi];
+    runMark(s.bi, s.xi, s.si, b.metro ? { bpm:MET.bpm } : null);
+    return runNext();
+  }
+  if(r.ph==='block'){
+    var bb=ACT.blocks[s.bi];
+    if(!bb.mtn && bb.ex.length===1 && bb.ex[0].sets.length===1 && bb.ex[0].sets[0].k==='check') runMark(s.bi,0,0);
+    r.end=null; r.left=0; r.ph='timeup'; save(K.act,ACT); runPaint(); return;
+  }
+  if(r.ph==='rest'){ return runNext(); }
+}
+
+/* drawing one screen */
+function runPaint(){
+  var r=ACT.run, s=RUN[r.i], b=s.bi!=null?ACT.blocks[s.bi]:null, x=b&&s.xi!=null?b.ex[s.xi]:null, st=x?x.sets[s.si]:null;
+  var R=$('run'), card=$('rCard'), extra=$('rExtra');
+  R.className='run on '+({ work:'work', ready:'ready', rest:'rest', open:'rest', list:'list', done:'done', block:'work', timeup:'work', manual:'work', stopwatch:'work' }[r.ph]||'work');
+  R.classList.toggle('paused', !r.end && r.left!=null && r.left>0 && r.ph!=='open');
+  // progress: one segment per block
+  var pg=$('rProg'); pg.innerHTML='';
+  ACT.blocks.forEach(function(_,k){ var cur=s.bi!=null?s.bi:ACT.blocks.length; pg.appendChild(el('i', k<cur?'d':(k===cur?'c':''))); });
+  $('rBack').disabled = r.i===0;
+  card.innerHTML=''; extra.innerHTML=''; $('rUp').innerHTML=''; $('rOf').textContent=''; $('rTarget').textContent=''; $('rTarget').className='rtarget';
+  $('rClock').className='rclock'; $('rClock').textContent='';
+  R.classList.remove('tall');
+  var L=$('rLeft'), Rt=$('rRight'); L.hidden=false; Rt.hidden=false;
+
+  var title=ACT.move ? MOVEMENT[ACT.move].name : ACT.programme ? wlabel(ACT.workout, ACT.programme)+' · Wk '+ACT.week : 'Challenge';
+  var setTxt = x && s.t==='work' ? (s.rounds ? 'Round '+(s.round+1)+' of '+s.rounds : (x.sets.length>1 && !s.all ? 'Set '+(s.si+1)+' of '+x.sets.length : '')) : '';
+
+  if(s.t==='done'){
+    $('rKick').textContent=title; $('rTitle').textContent='Done.'; $('rSub').textContent=runSummaryLine();
+    R.classList.add('tall'); runSummary(card);
+    L.textContent='List view'; Rt.textContent='Save session';
+    return;
+  }
+  if(s.t==='list'){
+    $('rKick').textContent=b.ex.length+' moves · tap each as you go'; $('rTitle').textContent=b.t; $('rSub').textContent=b.rest?bwText(b.rest):'';
+    R.classList.add('tall'); renderChecklist(b, card); var wa=card.querySelector('.wall'); if(wa) wa.remove();
+    $('rClock').classList.add('small'); runUp();
+    L.textContent='Tick them all'; Rt.textContent='Done →';
+    return;
+  }
+  if(s.t==='block'){
+    $('rKick').textContent=(r.ph==='ready'?'Get ready · ':'')+b.t; $('rTitle').textContent=b.mtn?'Mountain':isAmrap(b)?'As many as you can':b.t; $('rSub').textContent=b.rest?bwText(b.rest):'';
+    R.classList.add('tall'); $('rClock').classList.add('small');
+    if(b.mtn) renderMountain(b, card); else if(isAmrap(b)) renderAmrap(b, card); else b.ex.forEach(function(xx,k){ card.appendChild(renderEx(xx,k)); });
+    if(r.ph==='timeup'){ $('rClock').textContent='0:00'; $('rOf').textContent='Time!'; L.textContent='Back'; L.hidden=true; Rt.textContent='Next →'; }
+    else if(!s.secs){ L.hidden=true; Rt.textContent='Done →'; }
+    else { $('rClock').textContent=fmtTime(Math.ceil(runLeft())); L.textContent = r.end?'Pause':'Resume'; Rt.textContent = r.ph==='ready'?'Go now':'Done →'; }
+    runUp(); return;
+  }
+  if(s.t==='work'){
+    var bk = b.t.indexOf(x.n)===0 ? 'Part '+(s.bi+1)+' of '+ACT.blocks.length : b.t;
+    $('rKick').textContent=(r.ph==='ready'?'Get ready · ':'')+bk+(setTxt?' · '+setTxt:'');
+    $('rTitle').textContent=(x.c?x.c+' · ':'')+x.n;
+    $('rSub').textContent='';
+    if(s.kind==='timed'){
+      $('rClock').textContent=fmtTime(Math.ceil(r.end||r.left!=null?runLeft():s.secs));
+      $('rOf').textContent = r.ph==='ready' ? 'then '+fmtTime(s.secs)+' of work' : '';
+      if(b.metro){
+        var pu=el('div','mpulse rpulse'); extra.appendChild(pu);
+        var bp=el('div','rbpm'), mi=el('button',null,'&minus;5'), pl=el('button',null,'+5');
+        mi.setAttribute('aria-label','5 slower'); pl.setAttribute('aria-label','5 faster');
+        mi.disabled=MET.bpm<=MET_MIN; pl.disabled=MET.bpm>=MET_MAX;
+        mi.addEventListener('click',function(){ metSet(MET.bpm-MET_STEP); runPaint(); });
+        pl.addEventListener('click',function(){ metSet(MET.bpm+MET_STEP); runPaint(); });
+        MET.bpm=metBpm(b);
+        var mid=el('div',null,'<b>'+MET.bpm+'</b><small>A MINUTE</small>');
+        bp.appendChild(mi); bp.appendChild(mid); bp.appendChild(pl); extra.appendChild(bp);
+      }
+      L.textContent = r.end ? 'Pause' : 'Resume'; Rt.textContent = r.ph==='ready' ? 'Go now' : 'Set done';
+    } else if(s.kind==='stopwatch'){
+      $('rTarget').textContent=bwText(st.t);
+      $('rClock').textContent = r.sw ? fmtTime((Date.now()-r.sw)/1000) : '0:00';
+      L.textContent='Skip'; Rt.textContent = r.sw ? 'Stop' : 'Start';
+    } else {
+      var tg = s.all ? x.sets.map(function(q){ return bwText(q.t); }).join(' · ') : bwText(st.t);
+      var w = st.k==='wr' ? (ACT.data[setKey(x,s.si)]||{}).weight : null; if(w==null && st.k==='wr') w=lastWeight(x,s.si);
+      $('rTarget').textContent=tg; if(tg.length>12) $('rTarget').classList.add('long');
+      if(w!=null) $('rOf').textContent='Last weight '+w+' '+S.unit;
+      $('rClock').classList.add('small'); $('rClock').textContent=fmtTime((Date.now()-r.t0)/1000);
+      L.textContent='Skip'; Rt.textContent='Set done ✓';
+    }
+    if(x.note || x.v || x.osi){
+      if(x.note) card.appendChild(el('div','how', esc(bwText(x.note))));
+      var vr=el('div','vidrow');
+      if(x.osi){ var oa=el('a','vid osi','OSI video &#8599;'); oa.href=x.osi; oa.target='_blank'; oa.rel='noopener'; vr.appendChild(oa); }
+      if(x.v) vr.appendChild(vidLink(el('a','vid','Demo'), x.v, x.n, x.vt));
+      if(vr.children.length) card.appendChild(vr);
+    }
+    runUp(); return;
+  }
+  if(s.t==='rest'){
+    $('rKick').textContent='Rest';
+    var nx=RUN[r.i+1];
+    $('rTitle').textContent = runNextName(nx);
+    $('rSub').textContent = nx && nx.t==='work' ? runNextSub(nx) : (s.nextBlock!=null && ACT.blocks[s.nextBlock].rest ? '' : '');
+    if(r.ph==='rest'){ $('rClock').textContent=fmtTime(Math.ceil(runLeft())); L.textContent='+30 sec'; Rt.textContent = s.final ? 'Finish' : 'Skip rest'; }
+    else {
+      $('rClock').textContent=fmtTime((Date.now()-r.t0)/1000); $('rOf').textContent='resting';
+      var pills=el('div','rpills');
+      [30,60,120].forEach(function(sec){ var pb=el('button',null, sec<120?sec+'s':'2m'); pb.addEventListener('click',function(){ r.ph='rest'; r.end=Date.now()+sec*1000; r.left=null; save(K.act,ACT); runPaint(); runTick(); }); pills.appendChild(pb); });
+      if(!s.final) extra.appendChild(pills);
+      L.hidden=true; Rt.textContent = s.final ? 'Finish' : 'Next →';
+    }
+    if(s.logs.length) runLogCard(card, s);
+    return;
+  }
+}
+function runNextName(nx){
+  if(!nx) return '';
+  if(nx.t==='done') return 'Last one done';
+  var b=ACT.blocks[nx.bi];
+  if(nx.t==='work'){ var x=b.ex[nx.xi]; return 'Next: '+(x.c?x.c+' ':'')+x.n; }
+  return 'Next: '+b.t;
+}
+function runNextSub(nx){
+  var b=ACT.blocks[nx.bi], x=b.ex[nx.xi], st=x.sets[nx.si];
+  var bits=[];
+  if(nx.rounds) bits.push('Round '+(nx.round+1)+' of '+nx.rounds); else if(x.sets.length>1 && !nx.all) bits.push('Set '+(nx.si+1)+' of '+x.sets.length);
+  bits.push(nx.all ? x.sets.map(function(q){ return bwText(q.t); }).join(' · ') : bwText(st.t));
+  return bits.join(' · ');
+}
+function runUp(){
+  var r=ACT.run, nx=RUN[r.i+1], up=$('rUp'); up.innerHTML='';
+  if(!nx) return;
+  var txt='', right='';
+  if(nx.t==='rest'){ txt = nx.secs || !nx.logs.length ? 'Then: rest' : 'Then: log it'; right = nx.secs ? fmtTime(nx.secs) : ''; var n2=RUN[r.i+2]; if(n2 && n2.t!=='done' && nx.secs) txt+=' · '+runNextName(n2).replace(/^Next: /,'');}
+  else if(nx.t==='done') txt='Then: finished';
+  else { txt='Then: '+runNextName(nx).replace(/^Next: /,''); if(nx.t==='work' && nx.secs) right=fmtTime(nx.secs); }
+  up.appendChild(el('span',null,esc(txt))); if(right) up.appendChild(el('span',null,esc(right)));
+}
+
+/* logging card on a rest screen: pre-filled, so leaving it alone keeps the values */
+function runLogCard(card, s){
+  card.appendChild(el('div','ck', 'Just done · check and adjust'));
+  var askedMouth=false;
+  s.logs.forEach(function(p){
+    var b=ACT.blocks[s.bi], x=b.ex[p[0]], st=x.sets[p[1]], key=setKey(x,p[1]), rec=ACT.data[key]||{}, kinds=logKinds(b,x,st);
+    var row=el('div','lg');
+    var lab=(x.c?x.c+' · ':'')+x.n+(x.sets.length>1&&isSeries(x)?' · '+(st.l||('Set '+(p[1]+1))):'');
+    row.appendChild(el('b',null,esc(lab)));
+    var line=el('div','lrow');
+    var changed=false;
+    if(kinds.indexOf('kg')>-1){
+      if(rec.weight==null){ var lw=lastWeight(x,p[1]); if(lw!=null){ rec.weight=lw; changed=true; } }
+      line.appendChild(runStepper(rec.weight, S.unit, S.unit==='lb'?5:2.5, function(v){ rec.weight=v; commit(key,rec,x.n,st); }));
+    }
+    if(kinds.indexOf('reps')>-1){
+      if(rec.reps==null){ var tr=targetReps(st.t); if(tr!=null){ rec.reps=tr; changed=true; } }
+      line.appendChild(runStepper(rec.reps, st.u||'reps', 1, function(v){ rec.reps=v; commit(key,rec,x.n,st); }));
+    }
+    if(line.children.length) row.appendChild(line);
+    if(kinds.indexOf('held')>-1){
+      row.appendChild(el('div','chq','Held '+(rec.bpm||MET.bpm)+' a minute?'));
+      row.appendChild(runChips(['Yes, all of it','Dropped off'], rec.held===false?1:0, function(k){ rec.held=k===0; commit(key,rec,x.n,st); }));
+      if(rec.held==null){ rec.held=true; changed=true; }
+    }
+    if(!askedMouth && /mouth/i.test(b.rest||'') && st.k==='check'){
+      askedMouth=true;
+      row.appendChild(el('div','chq','Mouth stayed shut?'));
+      row.appendChild(runChips(['Yes','Had to stop'], rec.mouth===false?1:0, function(k){ rec.mouth=k===0; commit(key,rec,x.n,st); }));
+      if(rec.mouth==null){ rec.mouth=true; changed=true; }
+    }
+    var lastOfEx = p[1]===x.sets.length-1;
+    if(lastOfEx && kinds.indexOf('kg')>-1){
+      row.appendChild(el('div','chq','Next time'));
+      var opts=['Lighter','Same','Heavier'], cur=rec.nextTime==null?1:opts.indexOf(rec.nextTime);
+      row.appendChild(runChips(opts, cur, function(k){ rec.nextTime=opts[k]; commit(key,rec,x.n,st); }));
+    }
+    if(changed) commit(key,rec,x.n,st);
+    card.appendChild(row);
+  });
+}
+function runStepper(val, unit, step, onSet){
+  var w=el('div','stp'), mi=el('button',null,'&minus;'), v=el('span'), pl=el('button',null,'+');
+  mi.setAttribute('aria-label','Less'); pl.setAttribute('aria-label','More');
+  function paint(){ v.innerHTML=(val==null?'–':val)+'<small>'+esc(unit)+'</small>'; }
+  mi.addEventListener('click',function(){ val=Math.max(0, Math.round(((val||0)-step)*100)/100); paint(); onSet(val); });
+  pl.addEventListener('click',function(){ val=Math.round(((val||0)+step)*100)/100; paint(); onSet(val); });
+  v.addEventListener('click',function(){ var n=prompt(unit, val==null?'':val); if(n==null) return; n=parseFloat(n); if(isNaN(n)) return; val=n; paint(); onSet(val); });
+  paint(); w.appendChild(mi); w.appendChild(v); w.appendChild(pl); return w;
+}
+function runChips(labels, on, onPick){
+  var w=el('div','chs');
+  labels.forEach(function(t,k){ var bt=el('button',k===on?'on':'',esc(t)); bt.addEventListener('click',function(){ [].forEach.call(w.children,function(c){ c.classList.remove('on'); }); bt.classList.add('on'); onPick(k); }); w.appendChild(bt); });
+  return w;
+}
+
+/* end-of-session summary */
+function runSummaryLine(){
+  var n=0, secs=0;
+  RUN.forEach(function(s){ if(s.t==='work'){ var x=ACT.blocks[s.bi].ex[s.xi]; if((ACT.data[setKey(x,s.si)]||{}).done){ n++; secs+=s.secs||0; } } });
+  return n+' sets done'+(secs?' · '+Math.round(secs/60)+' min of timed work':'');
+}
+function runSummary(card){
+  ACT.blocks.forEach(function(b){
+    if(b.warm){ var wd=b.ex.filter(function(x){ return (ACT.data[setKey(x,0)]||{}).done; }).length; card.appendChild(runSumRow(b.t, wd+' of '+b.ex.length+' ticked')); return; }
+    b.ex.forEach(function(x){
+      var bits=[], done=0;
+      (x.sets||[]).forEach(function(st,i){
+        var r=ACT.data[setKey(x,i)]; if(!r) return;
+        if(r.done) done++;
+        if(r.weight!=null && r.reps!=null) bits.push(r.weight+'×'+r.reps);
+        else if(r.reps!=null) bits.push(r.reps+(st.u&&st.u!=='reps'?' '+st.u:''));
+        else if(r.sec!=null) bits.push(fmtTime(r.sec));
+        else if(r.weight!=null) bits.push(r.weight+' '+S.unit);
+      });
+      var last=ACT.data[setKey(x,(x.sets||[]).length-1)]||{}, bpm=null;
+      (x.sets||[]).forEach(function(st,i){ var r=ACT.data[setKey(x,i)]; if(r&&r.bpm) bpm=r.bpm; });
+      var txt = bits.length ? bits.join(', ') : (done ? done+' of '+x.sets.length+' done' : 'skipped');
+      if(bpm) txt = bpm+' a min · '+txt;
+      if(last.nextTime && last.nextTime!=='Same') txt+=' · next time '+last.nextTime.toLowerCase();
+      card.appendChild(runSumRow((x.c?x.c+' · ':'')+x.n, txt));
+    });
+  });
+  var ta=document.createElement('textarea'); ta.placeholder='Notes · anything to remember'; ta.value=ACT.notes||'';
+  ta.addEventListener('input',function(){ ACT.notes=ta.value; save(K.act,ACT); });
+  card.appendChild(ta);
+}
+function runSumRow(a,b){ var d=el('div','sumrow'); d.appendChild(el('span',null,esc(a))); d.appendChild(el('span',null,esc(b))); return d; }
+
+/* buttons */
+$('rList').addEventListener('click', runHide);
+$('rBack').addEventListener('click', function(){ if(!ACT||!ACT.run||ACT.run.i===0) return; runGo(ACT.run.i-1, { paused:true }); });
+$('rLeft').addEventListener('click', function(){
+  var r=ACT&&ACT.run; if(!r) return; var s=RUN[r.i], b=s.bi!=null?ACT.blocks[s.bi]:null;
+  if(s.t==='done'){ runHide(); return; }
+  if(s.t==='list'){ b.ex.forEach(function(x,k){ runMark(s.bi,k,0); }); runPaint(); return; }
+  if(r.ph==='rest'){ if(r.end) r.end+=30000; else r.left+=30; save(K.act,ACT); runPaint(); return; }
+  if(s.t==='work' && (s.kind==='manual'||s.kind==='stopwatch')){ r.sw=null; runNext(); return; }
+  // pause / resume a countdown
+  if(r.end){ r.left=(r.end-Date.now())/1000; r.end=null; metStop(); }
+  else if(r.left!=null){ r.end=Date.now()+r.left*1000; r.left=null; if(r.ph==='work') runStartWork(s); keepAwake(); }
+  save(K.act,ACT); runPaint(); runTick();
+});
+$('rRight').addEventListener('click', function(){
+  var r=ACT&&ACT.run; if(!r) return; var s=RUN[r.i];
+  if(s.t==='done'){ $('run').classList.remove('on'); finishSession(); return; }
+  if(s.t==='list'){ return runNext(); }
+  if(s.t==='rest'){ if(s.final){ runGo(RUN.length-1); return; } return runNext(); }
+  if(s.t==='block'){
+    if(r.ph==='timeup' || !r.end && r.left==null) return runNext();
+    if(r.ph==='ready'){ r.end=Date.now()-1; return runTick(); }
+    r.end=Date.now()-1; return runTick();
+  }
+  if(s.t==='work'){
+    if(s.kind==='timed'){ if(!r.end){ r.left=null; } r.end=Date.now()-1; return runTick(); }
+    if(s.kind==='stopwatch'){
+      if(!r.sw){ r.sw=Date.now(); save(K.act,ACT); runPaint(); return runTick(); }
+      var sec=Math.round((Date.now()-r.sw)/100)/10; r.sw=null;
+      runMark(s.bi, s.xi, s.si, { sec:sec }); runSwitch(); return runNext();
+    }
+    if(s.all){ var x=ACT.blocks[s.bi].ex[s.xi]; x.sets.forEach(function(_,k){ runMark(s.bi,s.xi,k); }); }
+    else runMark(s.bi, s.xi, s.si);
+    if(navigator.vibrate) navigator.vibrate(40);
+    return runNext();
+  }
+});
+
+function runOpenAtBlock(bi){
+  RUN=runBuild();
+  var idx=-1, first=-1;
+  for(var k=0;k<RUN.length;k++){
+    var s=RUN[k]; if(s.bi!==bi || s.t==='rest') continue;
+    if(first<0) first=k;
+    if(s.t==='work'){ var x=ACT.blocks[bi].ex[s.xi]; if(!(ACT.data[setKey(x,s.si)]||{}).done){ idx=k; break; } }
+    else { idx=k; break; }
+  }
+  if(idx<0) idx=first;
+  if(idx<0) idx=0;
+  ACT.run=null; runOpen(idx);
+}
+
 /* session nav */
 $('btnNext').addEventListener('click', function(){
   if(!ACT) return; var b=ACT.blocks[ACT.i];
@@ -3756,6 +4320,7 @@ function finishSession(){
   var record={ id:Date.now(), date:ACT.forDate ? new Date(ACT.forDate+'T12:00:00').toISOString() : new Date().toISOString(), kind:ACT.move?'mobility':'strength',
     programme:ACT.move||ACT.programme||'challenge', name:ACT.move?MOVEMENT[ACT.move].name:ACT.programme?prog(ACT.programme).name:(ACT.challenges||[]).map(function(c){return CHALLENGES[c].name;}).join(' + '),
     workout:ACT.workout||'', week:ACT.week||'', phase:ACT.phase||'', challenges:ACT.challenges||[], entries:entries };
+  if(ACT.notes) record.notes=ACT.notes;
   SES.push(record); save(K.ses,SES); queueUpload(record);
 
   if(ACT.programme && !ACT.adhoc){
@@ -3763,7 +4328,7 @@ function finishSession(){
     var nw=ACT.week; if(ni===0&&nw<p.weeks) nw++;
     S.pos[ACT.programme]={ week:nw, next:p.order[ni] }; S.programme=ACT.programme; save(K.set,S);
   }
-  ACT=null; save(K.act,null); endRest(); LOGDATE=null; home(); toast('Session saved');
+  ACT=null; save(K.act,null); endRest(); $('run').classList.remove('on'); clearTimeout(runTimer); metStop(); LOGDATE=null; home(); toast('Session saved');
 }
 
 /* ==================================================================
@@ -3862,6 +4427,7 @@ function startMove(id){
         startedAt:new Date().toISOString(), forDate:(PICK&&PICK.date)||null, i:0, blocks:blocks, data:{} };
   save(K.act, ACT); keepAwake();
   STACK=['t1','session']; show('session'); renderBlock();
+  if(runOn()) runOpen(0); else $('run').classList.remove('on');
 }
 function mobGoLabel(){
   var id=PICK.mob, r=MOBILITY[id], draft=mobDraft(id, isoDay(pickDate()));
@@ -4215,6 +4781,10 @@ function renderSettings(){
   var f3=el('div','fieldrow'); f3.appendChild(el('div','k','Automatic rest timer'));
   var c3=el('div','chips'); [['On',true],['Off',false]].forEach(function(p){ var on=(S.autoRest!==false)===p[1]; var b=el('button','chip2 wide'+(on?' on':''),p[0]); b.addEventListener('click',function(){ S.autoRest=p[1]; save(K.set,S); renderSettings(); }); c3.appendChild(b); });
   f3.appendChild(c3); f3.appendChild(el('div','mute','When on, finishing a set in Lean Bastard puts the clock up for the rest the programme asks for. Standardized Strength prescribes none, so it never fires there. The 30s / 60s / 2m buttons work either way.')); w.appendChild(f3);
+
+  var f3b=el('div','fieldrow'); f3b.appendChild(el('div','k','Workout screens'));
+  var c3b=el('div','chips'); [['Timer screens',true],['List',false]].forEach(function(p){ var on=runOn()===p[1]; var b=el('button','chip2 wide'+(on?' on':''),p[0]); b.addEventListener('click',function(){ S.runMode=p[1]; save(K.set,S); renderSettings(); }); c3b.appendChild(b); });
+  f3b.appendChild(c3b); f3b.appendChild(el('div','mute','Timer screens take you through a session one set at a time: work, rest, log what you did during the rest. List shows every block on one page. You can switch to the list mid-session with the List button.')); w.appendChild(f3b);
 
   var f4=el('div','fieldrow'); f4.appendChild(el('div','k','Challenges'));
   Object.keys(CHALLENGES).forEach(function(id){
