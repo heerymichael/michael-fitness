@@ -502,6 +502,8 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
 .run .rh{ font-family:var(--disp); font-weight:900; font-size:34px; line-height:1.02; letter-spacing:-.01em; margin-top:6px; }
 .run .rsub{ font-size:15px; font-weight:600; margin-top:6px; opacity:.92; }
 .run .rsub:empty{ display:none; }
+.run .rcap{ display:inline-block; margin-top:10px; padding:5px 10px; background:rgba(0,0,0,.25); font-weight:800; font-size:14px; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+.run .rcap[hidden]{ display:none; }
 .run .rmid{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; padding:10px 22px; text-align:center; }
 .run .rclock{ font-family:var(--disp); font-weight:900; font-size:clamp(96px,34vw,140px); letter-spacing:-.06em; line-height:.85; font-variant-numeric:tabular-nums; }
 .run .rclock.small{ font-size:56px; }
@@ -570,6 +572,7 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
 .wkprev div:first-child{ border-top:0; }
 .wkprev div span:last-child{ color:var(--mute); text-align:right; }
 .run .rtarget:empty{ display:none; }
+.run .rtarget.huge{ font-size:clamp(120px,42vw,170px); letter-spacing:-.06em; line-height:.85; }
 </style>
 </head>
 <body>
@@ -725,7 +728,7 @@ i.mk-s{ background:var(--red); } i.mk-c{ background:var(--green); } i.mk-ch{ bac
 </div>
 <div class="run" id="run" role="dialog" aria-label="Workout">
   <div class="rband"><div class="rtop"><button id="rBack" aria-label="Previous step">&lsaquo; Back</button><div class="rprog" id="rProg"></div><button id="rList">List</button></div>
-  <div class="rk" id="rKick"></div><div class="rh" id="rTitle"></div><div class="rsub" id="rSub"></div></div>
+  <div class="rk" id="rKick"></div><div class="rh" id="rTitle"></div><div class="rsub" id="rSub"></div><div class="rcap" id="rCap" hidden></div></div>
   <div class="rmid"><div class="rtarget" id="rTarget"></div><div class="rclock" id="rClock"></div><div class="rof" id="rOf"></div><div id="rExtra" style="display:flex;flex-direction:column;align-items:center;gap:16px"></div></div>
   <div class="rcard" id="rCard"></div>
   <div class="rup" id="rUp"></div>
@@ -2995,7 +2998,7 @@ function goBack(){
   if(id==='t1') renderT1();
   show(id, true);
 }
-function home(){ STACK=['t1']; var rn=$('run'); if(rn && rn.classList.contains('on')){ rn.classList.remove('on'); clearTimeout(runTimer); metStop(); } renderT1(); show('t1', true); }
+function home(){ STACK=['t1']; MRUN=null; var rn=$('run'); if(rn && rn.classList.contains('on')){ rn.classList.remove('on'); clearTimeout(runTimer); metStop(); } renderT1(); show('t1', true); }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click', goBack); });
 function sizeBars(){
   var v=document.querySelector('.view.on'); if(!v) return;
@@ -3861,60 +3864,93 @@ function durSecs(t){
 }
 function loadName(n){ return /carry|farmer|suitcase|bear hug|goblet|ruck|sandbag/i.test(n||''); }
 function logKinds(b, x, st){
-  var f=[];
-  if(st.k==='wr') f.push('kg','reps');
+  var f=[], timed=durSecs(st.t)>0;
+  if(st.k==='wr'){ f.push('kg'); if(!timed && st.l!=='Load') f.push('reps'); }
   else if(st.k==='reps' && !/^(rounds|cycles)$/.test(st.u||'')) f.push('reps');
-  else if(st.k==='check' && durSecs(st.t)){
+  else if(st.k==='check' && timed){
     if(loadName(x.n)) f.push('kg');
     if(b.metro) f.push('held');
   }
+  else if(st.k==='time' && timed && loadName(x.n)) f.push('kg');
   return f;
 }
-function workKind(st){ if(st.k==='time') return 'stopwatch'; if(st.k==='check' && durSecs(st.t)) return 'timed'; return 'manual'; }
+// anything with a fixed length counts down; "as long as possible" and ranges use the stopwatch
+function workKind(st){ if(durSecs(st.t)) return 'timed'; if(st.k==='time') return 'stopwatch'; return 'manual'; }
+function runManual(){ return (ACT.programme && (PROGRAMMES[ACT.programme]||{}).restMode==='manual') || S.autoRest===false; }
+// how a block runs on the timer screens
+function blockMode(b){
+  if(isChecklist(b)) return 'list';
+  if(b.ex.length && b.ex.every(function(x){ return x.sets && x.sets.length===1 && x.sets[0].k==='reps' && x.sets[0].u==='RPE'; })) return 'rate';
+  if(b.mtn || isAmrap(b)) return 'block';
+  if(b.clock && !isSeq(b)){
+    var txt=b.t+' '+(b.rest||'');
+    if(b.ex.some(function(x){ return isSeries(x) && /^Min \d+/i.test(x.sets[0].l||''); })) return 'emom';
+    if(/\bE\d?MOM\b|on the minute|every minute/i.test(txt) && b.ex.every(function(x){ return x.sets && x.sets.length; })) return 'emom';
+    if(b.ex.length===1 && isSeries(b.ex[0]) && b.ex[0].sets[0].k==='check' && b.clock%b.ex[0].sets.length===0) return 'emom';
+    return 'cap';
+  }
+  return 'sets';
+}
 
 function runBuild(){
-  var steps=[], blocks=ACT.blocks;
-  var manual=(ACT.programme && (PROGRAMMES[ACT.programme]||{}).restMode==='manual') || S.autoRest===false;
+  var steps=[], blocks=ACT.blocks, manual=runManual();
   function rest(bi, secs, logs, extra){
-    var r={ t:'rest', bi:bi, secs:manual&&!(extra&&extra.forced)?0:(secs||0), logs:logs||[] };
+    var r={ t:'rest', bi:bi, secs:manual?0:(secs||0), logs:logs||[] };
     for(var k in extra||{}) r[k]=extra[k];
-    if(!r.secs && !r.logs.length && !manual) return;     // nothing to wait for or log
+    if(!r.secs && !r.logs.length) return;     // nothing to wait for or log: the next screen waits for you instead
     steps.push(r);
   }
   blocks.forEach(function(b, bi){
-    var last=bi===blocks.length-1, pend=[];
-    if(isChecklist(b)) steps.push({ t:'list', bi:bi });
-    else if(b.mtn || isAmrap(b) || (b.clock && !isSeq(b))) steps.push({ t:'block', bi:bi, secs:b.clock||0 });
+    var last=bi===blocks.length-1, pend=[], mode=blockMode(b), from=steps.length;
+    if(mode==='list') steps.push({ t:'list', bi:bi });
+    else if(mode==='rate') steps.push({ t:'rate', bi:bi });
+    else if(mode==='block') steps.push({ t:'block', bi:bi, secs:b.clock||0 });
+    else if(mode==='emom'){
+      var em=/\bE(\d)MOM\b/i.exec(b.t+' '+(b.rest||'')), slot=em?+em[1]*60:60, k=0;
+      var msl=b.ex.filter(function(x){ return isSeries(x) && (/^Min \d+/i.test(x.sets[0].l||'') || b.ex.length===1); });
+      var ms=msl.length===1 ? msl[0] : null;             // several minute-lists (A1 / A2) alternate minute by minute
+      if(ms){
+        if(b.ex.length===1) slot=b.clock/ms.sets.length;
+        var mxi=b.ex.indexOf(ms);
+        ms.sets.forEach(function(st,si){ steps.push({ t:'work', bi:bi, xi:mxi, si:si, kind:'timed', secs:slot, slot:true, chain:si>0, n:si+1, of:ms.sets.length }); if(logKinds(b,ms,st).length) pend.push([mxi,si]); });
+        b.ex.forEach(function(x,xi){ if(x!==ms && x.sets.length===1 && logKinds(b,x,x.sets[0]).length) pend.push([xi,0]); });
+      } else {
+        var R=roundsIn(b), tot=0; b.ex.forEach(function(x){ tot+=x.sets.length; });
+        for(var r=0;r<R;r++) b.ex.forEach(function(x,xi){ if(!x.sets[r]) return; steps.push({ t:'work', bi:bi, xi:xi, si:r, kind:'timed', secs:slot, slot:true, chain:k>0, n:k+1, of:tot }); k++; if(logKinds(b,x,x.sets[r]).length) pend.push([xi,r]); });
+      }
+    }
     else if(isPaired(b)){
-      var R=roundsIn(b), rb=restBetween(b);
-      for(var r=0;r<R;r++){
-        var xs=b.ex.filter(function(x){ return x.sets[r]; }), logs=[];
-        xs.forEach(function(x,k){
-          var xi=b.ex.indexOf(x), st=x.sets[r];
-          steps.push({ t:'work', bi:bi, xi:xi, si:r, kind:workKind(st), secs:durSecs(st.t), round:r, rounds:R });
-          if(logKinds(b,x,st).length) logs.push([xi,r]);
-          if(k<xs.length-1 && rb) steps.push({ t:'rest', bi:bi, secs:manual?0:rb, logs:[], short:true });
+      var R2=roundsIn(b), rb=restBetween(b);
+      for(var r2=0;r2<R2;r2++){
+        var xs=b.ex.filter(function(x){ return x.sets[r2]; }), logs=[];
+        xs.forEach(function(x,k2){
+          var xi=b.ex.indexOf(x), st=x.sets[r2];
+          steps.push({ t:'work', bi:bi, xi:xi, si:r2, kind:workKind(st), secs:durSecs(st.t), round:r2, rounds:R2 });
+          if(logKinds(b,x,st).length) logs.push([xi,r2]);
+          if(k2<xs.length-1 && rb && !manual) steps.push({ t:'rest', bi:bi, secs:rb, logs:[], short:true });
         });
-        if(r<R-1) rest(bi, b.restSec, logs, { label:'Round '+(r+2)+' of '+R });
+        if(r2<R2-1) rest(bi, b.restSec, logs, { label:'Round '+(r2+2)+' of '+R2 });
         else pend=logs;
       }
     } else {
       b.ex.forEach(function(x, xi){
         if(!x.sets || !x.sets.length) return;
-        var one = x.sets.length>1 && !isSeries(x);           // e.g. Load + Reps: one go, logged together
+        var one = x.sets.length>1 && !isSeries(x);           // e.g. Load + Reps, or Load + Time: one go, logged together
         var n = one ? 1 : x.sets.length;
         for(var si=0; si<n; si++){
-          var st=x.sets[si];
-          steps.push({ t:'work', bi:bi, xi:xi, si:si, kind:one?'manual':workKind(st), secs:one?0:durSecs(st.t), all:one });
-          var logs=[];
-          if(one) x.sets.forEach(function(s2,k){ if(logKinds(b,x,s2).length) logs.push([xi,k]); });
-          else if(logKinds(b,x,st).length) logs.push([xi,si]);
+          var st=x.sets[si], tsi=-1;
+          if(one) x.sets.forEach(function(q,k3){ if(q.k==='time') tsi=k3; });
+          steps.push({ t:'work', bi:bi, xi:xi, si:one&&tsi>-1?tsi:si, kind:one?(tsi>-1?'stopwatch':'manual'):workKind(st), secs:one?0:durSecs(st.t), all:one });
+          var logs2=[];
+          if(one) x.sets.forEach(function(s2,k){ if(logKinds(b,x,s2).length) logs2.push([xi,k]); });
+          else if(logKinds(b,x,st).length) logs2.push([xi,si]);
           var lastSet = si===n-1 && xi===b.ex.length-1;
-          if(!lastSet) rest(bi, b.warm||b.chal?0:b.restSec, logs);
-          else pend=logs;
+          if(!lastSet) rest(bi, b.warm||b.chal?0:b.restSec, logs2);
+          else pend=logs2;
         }
       });
     }
+    if(mode==='cap') for(var c=from;c<steps.length;c++) steps[c].cap=true;
     if(!last) rest(bi, b.warm||b.chal?0:b.restSec, pend, { nextBlock:bi+1 });
     else if(pend.length) rest(bi, 0, pend, { final:true });
   });
@@ -3950,20 +3986,36 @@ function runGo(i, opts){
   opts=opts||{};
   var prev=RUN[i-1], s=RUN[i]; if(!s) return;
   metStop();
-  var now=Date.now(), r={ i:i, ph:null, end:null, left:null, t0:now };
-  if(s.t==='work' && s.kind==='timed'){
-    var afterCount = prev && prev.t==='rest' && prev.secs>0 && !opts.paused;
-    if(opts.paused){ r.ph='work'; r.left=s.secs; }
-    else if(afterCount){ r.ph='work'; r.end=now+s.secs*1000; }
-    else { r.ph='ready'; r.end=now+5000; }
-  } else if(s.t==='block' && s.secs){
-    r.ph='ready'; if(opts.paused) r.left=5; else r.end=now+5000;
+  var now=Date.now(), old=ACT.run, r={ i:i, ph:null, end:null, left:null, t0:now };
+  // a time cap on the block carries across its steps
+  if(s.cap){ r.cap = old && old.cap && old.cap.bi===s.bi ? old.cap : { bi:s.bi, end:null, left:null, total:ACT.blocks[s.bi].clock }; if(!r.cap.end && r.cap.left==null && !opts.paused) r.cap.end=now+r.cap.total*1000; }
+  var afterCount = (prev && prev.t==='rest' && prev.secs>0) || (s.slot && s.chain);   // minutes run back to back
+  var flowing = s.chain || (prev && prev.t==='work' && prev.bi===s.bi && prev.round!=null && prev.round===s.round);
+  if((s.t==='work' && s.kind==='timed') || (s.t==='block' && s.secs)){
+    var len = s.secs;
+    if(opts.paused){ r.ph='wait'; }
+    else if(afterCount){ r.ph = s.t==='block' ? 'block' : 'work'; r.end=now+len*1000; }
+    else if(flowing){ r.ph='ready'; r.end=now+5000; }
+    else r.ph='wait';                     // set up, then Start
   } else if(s.t==='rest' && s.secs){ r.ph='rest'; if(opts.paused) r.left=s.secs; else r.end=now+s.secs*1000; }
   else r.ph = s.t==='rest' ? 'open' : s.t;
   ACT.run=r;
   if(s.bi!=null){ ACT.i=s.bi; }
   if(r.ph==='work' && r.end) runStartWork(s);
   save(K.act,ACT); runPaint(); runTick();
+}
+function runBegin(){            // Start pressed on a waiting screen
+  var r=ACT.run, s=RUN[r.i], now=Date.now();
+  r.ph = s.t==='block' ? 'block' : 'work'; r.end=now+s.secs*1000; r.left=null; r.click=null;
+  if(r.cap && !r.cap.end && r.cap.left==null) r.cap.end=now+r.cap.total*1000;
+  runSwitch(); if(r.ph==='work') runStartWork(s);
+  save(K.act,ACT); runPaint(); runTick();
+}
+function runCapEnd(){
+  var r=ACT.run, bi=r.cap.bi; r.cap=null;
+  runSwitch(); toast("Time's up · "+ACT.blocks[bi].t);
+  var j=r.i+1; while(j<RUN.length-1 && RUN[j].bi===bi && !(RUN[j].t==='rest' && (RUN[j].nextBlock!=null || RUN[j].final))) j++;
+  runGo(j);
 }
 function runNext(){ var s=runCur(); if(!s) return; if(ACT.run.i<RUN.length-1) runGo(ACT.run.i+1); }
 function runStartWork(s){
@@ -3992,6 +4044,16 @@ function runTick(){
   clearTimeout(runTimer);
   if(!ACT||!ACT.run||!$('run').classList.contains('on')) return;
   var r=ACT.run, s=RUN[r.i], c=$('rClock');
+  if(r.cap && r.cap.end){
+    var cl=(r.cap.end-Date.now())/1000, cs=Math.ceil(cl), cn=$('rCap');
+    if(cn) cn.textContent='Block time '+fmtTime(Math.max(0,cs));
+    if(cs<=5 && cs>=1 && r.cap.click!==cs){ r.cap.click=cs; runClick(); }
+    if(cl<=0) return runCapEnd();
+  }
+  if(r.ph==='wait'){
+    var since=(Date.now()-r.t0)/1000, of=$('rOf'); if(of && r.i>0) of.textContent='Resting '+fmtTime(since)+' · Start when ready';
+    runTimer=setTimeout(runTick,250); return;
+  }
   if(r.end){
     var left=runLeft(), sec=Math.ceil(left);
     if(sec<=5 && sec>=1 && r.click!==sec){ r.click=sec; runClick(); }
@@ -4012,10 +4074,16 @@ function runPhaseEnd(){
     else { r.ph='work'; r.end=now+s.secs*1000; runStartWork(s); }
     save(K.act,ACT); runPaint(); return runTick();
   }
+  if(r.ph==='prerest'){               // a rest you set yourself: timed work starts, a reps set waits for you
+    r.end=null;
+    if(s.t==='block' || (s.t==='work' && s.kind==='timed')) return runBegin();
+    r.ph='work'; r.t0=now; save(K.act,ACT); runPaint(); return runTick();
+  }
   if(r.ph==='work'){
     metStop();
-    var b=ACT.blocks[s.bi];
-    runMark(s.bi, s.xi, s.si, b.metro ? { bpm:MET.bpm } : null);
+    var b=ACT.blocks[s.bi], st0=b.ex[s.xi].sets[s.si], ex={};
+    if(b.metro) ex.bpm=MET.bpm; if(st0.k==='time') ex.sec=s.secs;
+    runMark(s.bi, s.xi, s.si, ex);
     return runNext();
   }
   if(r.ph==='block'){
@@ -4030,8 +4098,9 @@ function runPhaseEnd(){
 function runPaint(){
   var r=ACT.run, s=RUN[r.i], b=s.bi!=null?ACT.blocks[s.bi]:null, x=b&&s.xi!=null?b.ex[s.xi]:null, st=x?x.sets[s.si]:null;
   var R=$('run'), card=$('rCard'), extra=$('rExtra');
-  R.className='run on '+({ work:'work', ready:'ready', rest:'rest', open:'rest', list:'list', done:'done', block:'work', timeup:'work', manual:'work', stopwatch:'work' }[r.ph]||'work');
-  R.classList.toggle('paused', !r.end && r.left!=null && r.left>0 && r.ph!=='open');
+  R.className='run on '+({ work:'work', ready:'ready', wait:'ready', prerest:'rest', rest:'rest', open:'rest', list:'list', rate:'list', done:'done', block:'work', timeup:'work' }[r.ph]||'work');
+  var cn=$('rCap'); cn.hidden=!(r.cap && (r.cap.end||r.cap.left!=null)); if(r.cap && r.cap.end) cn.textContent='Block time '+fmtTime(Math.max(0,Math.ceil((r.cap.end-Date.now())/1000)));
+  R.classList.toggle('paused', !r.end && r.left!=null && r.left>0 && r.ph!=='open' && r.ph!=='wait');
   // progress: one segment per block
   var pg=$('rProg'); pg.innerHTML='';
   ACT.blocks.forEach(function(_,k){ var cur=s.bi!=null?s.bi:ACT.blocks.length; pg.appendChild(el('i', k<cur?'d':(k===cur?'c':''))); });
@@ -4050,6 +4119,14 @@ function runPaint(){
     L.textContent='List view'; Rt.textContent='Save session';
     return;
   }
+  if(s.t==='rate'){
+    $('rKick').textContent='Rate it'; $('rTitle').textContent=b.t; $('rSub').textContent=b.rest?bwText(b.rest):'';
+    R.classList.add('tall'); card.appendChild(el('div','ck','1 = easy · 10 = all you had'));
+    b.ex.forEach(function(xx){ var st2=xx.sets[0], key=setKey(xx,0), rec=ACT.data[key]||{};
+      var row=el('div','lg'); row.appendChild(el('b',null,esc(xx.n.replace(/ · RPE$/,''))));
+      var line=el('div','lrow'); line.appendChild(runStepper(rec.reps, 'RPE', 1, function(v){ v=Math.min(10,v); rec.reps=v; rec.done=true; commit(key,rec,xx.n,st2); }, 7)); row.appendChild(line); card.appendChild(row); });
+    L.hidden=true; Rt.textContent='Save →'; runUp(); return;
+  }
   if(s.t==='list'){
     $('rKick').textContent=b.ex.length+' moves · tap each as you go'; $('rTitle').textContent=b.t; $('rSub').textContent=b.rest?bwText(b.rest):'';
     R.classList.add('tall'); renderChecklist(b, card); var wa=card.querySelector('.wall'); if(wa) wa.remove();
@@ -4062,16 +4139,29 @@ function runPaint(){
     R.classList.add('tall'); $('rClock').classList.add('small');
     if(b.mtn) renderMountain(b, card); else if(isAmrap(b)) renderAmrap(b, card); else b.ex.forEach(function(xx,k){ card.appendChild(renderEx(xx,k)); });
     if(r.ph==='timeup'){ $('rClock').textContent='0:00'; $('rOf').textContent='Time!'; L.textContent='Back'; L.hidden=true; Rt.textContent='Next →'; }
+    else if(r.ph==='wait'){ $('rClock').textContent=fmtTime(s.secs); $('rOf').textContent='Start when ready'; L.textContent='Skip'; Rt.textContent='Start'; if(runManual() && r.i>0) runPills(extra, r); }
+    else if(r.ph==='prerest'){ R.className='run on rest tall'; $('rKick').textContent='Rest · then '+b.t; $('rClock').textContent=fmtTime(Math.ceil(runLeft())); L.textContent='+30 sec'; Rt.textContent='Skip rest'; }
     else if(!s.secs){ L.hidden=true; Rt.textContent='Done →'; }
     else { $('rClock').textContent=fmtTime(Math.ceil(runLeft())); L.textContent = r.end?'Pause':'Resume'; Rt.textContent = r.ph==='ready'?'Go now':'Done →'; }
     runUp(); return;
   }
   if(s.t==='work'){
     var bk = b.t.indexOf(x.n)===0 ? 'Part '+(s.bi+1)+' of '+ACT.blocks.length : b.t;
-    $('rKick').textContent=(r.ph==='ready'?'Get ready · ':'')+bk+(setTxt?' · '+setTxt:'');
+    if(s.slot){ setTxt=(/E\dMOM/i.test(b.t)?'Slot ':'Minute ')+s.n+' of '+s.of; }
+    $('rKick').textContent=(r.ph==='ready'?'Get ready · ':r.ph==='wait'&&r.i>0?'Up next · ':'')+bk+(setTxt?' · '+setTxt:'');
     $('rTitle').textContent=(x.c?x.c+' · ':'')+x.n;
     $('rSub').textContent='';
-    if(s.kind==='timed'){
+    if(r.ph==='prerest'){
+      R.className='run on rest'; $('rKick').textContent='Rest · then'+(setTxt?' '+setTxt.toLowerCase():'');
+      $('rClock').textContent=fmtTime(Math.ceil(runLeft())); L.textContent='+30 sec'; Rt.textContent='Skip rest'; runUp(); return;
+    }
+    if(s.slot){ var tgs=bwText(st.t); $('rTarget').textContent=tgs; $('rTarget').classList.add(tgs.length<=3?'huge':'long'); }
+    if(s.kind==='timed' && r.ph==='wait'){
+      $('rClock').textContent=fmtTime(s.secs); $('rOf').textContent= r.i>0 ? 'Start when ready' : '';
+      if(!s.slot && st.t && !durSecs(st.t)) $('rSub').textContent=bwText(st.t);
+      if(runManual() && r.i>0) runPills(extra, r);
+      L.textContent='Skip'; Rt.textContent='Start';
+    } else if(s.kind==='timed'){
       $('rClock').textContent=fmtTime(Math.ceil(r.end||r.left!=null?runLeft():s.secs));
       $('rOf').textContent = r.ph==='ready' ? 'then '+fmtTime(s.secs)+' of work' : '';
       if(b.metro){
@@ -4093,10 +4183,11 @@ function runPaint(){
     } else {
       var tg = s.all ? x.sets.map(function(q){ return bwText(q.t); }).join(' · ') : bwText(st.t);
       var w = st.k==='wr' ? (ACT.data[setKey(x,s.si)]||{}).weight : null; if(w==null && st.k==='wr') w=lastWeight(x,s.si);
-      $('rTarget').textContent=tg; if(tg.length>12) $('rTarget').classList.add('long');
+      $('rTarget').textContent=tg; if(tg.length>12) $('rTarget').classList.add('long'); else if(tg.length<=3) $('rTarget').classList.add('huge');
       if(w!=null) $('rOf').textContent='Last weight '+w+' '+S.unit;
       $('rClock').classList.add('small'); $('rClock').textContent=fmtTime((Date.now()-r.t0)/1000);
       L.textContent='Skip'; Rt.textContent='Set done ✓';
+      if(runManual() && RUN[r.i-1] && RUN[r.i-1].t==='work') runPills(extra, r);
     }
     if(x.note || x.v || x.osi){
       if(x.note) card.appendChild(el('div','how', esc(bwText(x.note))));
@@ -4189,12 +4280,12 @@ function runLogCard(card, s){
     card.appendChild(row);
   });
 }
-function runStepper(val, unit, step, onSet){
+function runStepper(val, unit, step, onSet, start){
   var w=el('div','stp'), mi=el('button',null,'&minus;'), v=el('span'), pl=el('button',null,'+');
   mi.setAttribute('aria-label','Less'); pl.setAttribute('aria-label','More');
   function paint(){ v.innerHTML=(val==null?'–':val)+'<small>'+esc(unit)+'</small>'; }
-  mi.addEventListener('click',function(){ val=Math.max(0, Math.round(((val||0)-step)*100)/100); paint(); onSet(val); });
-  pl.addEventListener('click',function(){ val=Math.round(((val||0)+step)*100)/100; paint(); onSet(val); });
+  mi.addEventListener('click',function(){ val = val==null&&start!=null ? start : Math.max(0, Math.round(((val||0)-step)*100)/100); paint(); onSet(val); });
+  pl.addEventListener('click',function(){ val = val==null&&start!=null ? start : Math.round(((val||0)+step)*100)/100; paint(); onSet(val); });
   v.addEventListener('click',function(){ var n=prompt(unit, val==null?'':val); if(n==null) return; n=parseFloat(n); if(isNaN(n)) return; val=n; paint(); onSet(val); });
   paint(); w.appendChild(mi); w.appendChild(v); w.appendChild(pl); return w;
 }
@@ -4238,11 +4329,14 @@ function runSummary(card){
 function runSumRow(a,b){ var d=el('div','sumrow'); d.appendChild(el('span',null,esc(a))); d.appendChild(el('span',null,esc(b))); return d; }
 
 /* buttons */
-$('rList').addEventListener('click', runHide);
-$('rBack').addEventListener('click', function(){ if(!ACT||!ACT.run||ACT.run.i===0) return; runGo(ACT.run.i-1, { paused:true }); });
+$('rList').addEventListener('click', function(){ if(MRUN) return mrunClose(); runHide(); });
+$('rBack').addEventListener('click', function(){ if(MRUN){ if(MRUN.i>0){ MRUN.i--; mrunPaint(); } return; } if(!ACT||!ACT.run||ACT.run.i===0) return; runGo(ACT.run.i-1, { paused:true }); });
 $('rLeft').addEventListener('click', function(){
+  if(MRUN){ if(MRUN.i>=MOBILITY[MRUN.id].moves.length) return mrunClose(); MRUN.i++; mrunPaint(); return; }
   var r=ACT&&ACT.run; if(!r) return; var s=RUN[r.i], b=s.bi!=null?ACT.blocks[s.bi]:null;
   if(s.t==='done'){ runHide(); return; }
+  if(r.ph==='prerest'){ r.end+=30000; save(K.act,ACT); runPaint(); return; }
+  if(r.ph==='wait'){ r.sw=null; runNext(); return; }
   if(s.t==='list'){ b.ex.forEach(function(x,k){ runMark(s.bi,k,0); }); runPaint(); return; }
   if(r.ph==='rest'){ if(r.end) r.end+=30000; else r.left+=30; save(K.act,ACT); runPaint(); return; }
   if(s.t==='work' && (s.kind==='manual'||s.kind==='stopwatch')){ r.sw=null; runNext(); return; }
@@ -4252,9 +4346,15 @@ $('rLeft').addEventListener('click', function(){
   save(K.act,ACT); runPaint(); runTick();
 });
 $('rRight').addEventListener('click', function(){
+  if(MRUN){
+    if(MRUN.i>=MOBILITY[MRUN.id].moves.length) return mobLog();
+    mrunMark(true); runClick(); MRUN.i++; mrunPaint(); return;
+  }
   var r=ACT&&ACT.run; if(!r) return; var s=RUN[r.i];
   if(s.t==='done'){ $('run').classList.remove('on'); finishSession(); return; }
-  if(s.t==='list'){ return runNext(); }
+  if(r.ph==='prerest'){ r.end=Date.now()-1; return runTick(); }
+  if(r.ph==='wait'){ return runBegin(); }
+  if(s.t==='list' || s.t==='rate'){ return runNext(); }
   if(s.t==='rest'){ if(s.final){ runGo(RUN.length-1); return; } return runNext(); }
   if(s.t==='block'){
     if(r.ph==='timeup' || !r.end && r.left==null) return runNext();
@@ -4289,6 +4389,13 @@ function runOpenAtBlock(bi){
   ACT.run=null; runOpen(idx);
 }
 
+
+// your own rest on a waiting screen: 30s / 60s / 2m, then it starts (or beeps for a reps set)
+function runPills(box, r){
+  var p=el('div','rpills');
+  [30,60,120].forEach(function(sec){ var b=el('button',null, sec<120?sec+'s rest':'2m rest'); b.addEventListener('click',function(){ r.ph='prerest'; r.end=Date.now()+sec*1000; r.left=null; r.click=null; save(K.act,ACT); runPaint(); runTick(); }); p.appendChild(b); });
+  box.appendChild(p);
+}
 /* session nav */
 $('btnNext').addEventListener('click', function(){
   if(!ACT) return; var b=ACT.blocks[ACT.i];
@@ -4432,9 +4539,15 @@ function startMove(id){
 function mobGoLabel(){
   var id=PICK.mob, r=MOBILITY[id], draft=mobDraft(id, isoDay(pickDate()));
   var n=Object.keys(draft.done).length;
-  $('mb-go').textContent = n===r.moves.length ? 'Log it' : 'Log it · '+n+' of '+r.moves.length;
+  if(runOn() && n<r.moves.length) $('mb-go').textContent = n ? 'Carry on · '+n+' of '+r.moves.length : 'Start';
+  else $('mb-go').textContent = n===r.moves.length ? 'Log it' : 'Log it · '+n+' of '+r.moves.length;
 }
 $('mb-go').addEventListener('click', function(){
+  var id=PICK.mob, r=MOBILITY[id], draft=mobDraft(id, isoDay(pickDate()));
+  if(runOn() && Object.keys(draft.done).length<r.moves.length) return mrunOpen();
+  mobLog();
+});
+function mobLog(){
   var id=PICK.mob, r=MOBILITY[id], iso=isoDay(pickDate()), draft=mobDraft(id, iso);
   var ticked=r.moves.filter(function(_,i){ return draft.done[i]; });
   if(!ticked.length && !confirm('Nothing ticked. Log the day anyway?')) return;
@@ -4447,8 +4560,48 @@ $('mb-go').addEventListener('click', function(){
     entries: ticked.map(function(m){ return { n:m.n, label:m.t, done:true }; }) };
   SES.push(record); save(K.ses,SES); queueUpload(record);
   delete MD[id]; save(K.mobd, MD);
+  MRUN=null; $('run').classList.remove('on'); audioRelax();
   LOGDATE=null; home(); toast(r.name+' · day '+d+' logged');
-});
+}
+
+/* ---------- the 21's on the timer screens: one move per screen ---------- */
+var MRUN=null;
+function mrunOpen(){
+  var id=PICK.mob, r=MOBILITY[id], draft=mobDraft(id, isoDay(pickDate())), i=0;
+  while(i<r.moves.length && draft.done[i]) i++;
+  MRUN={ id:id, i:Math.min(i, r.moves.length) };
+  audioUnlock(); keepAwake(); $('run').classList.add('on'); mrunPaint();
+}
+function mrunClose(){ MRUN=null; $('run').classList.remove('on'); audioRelax(); renderMob(); }
+function mrunDay(){ var r=MOBILITY[MRUN.id], d=mobDay(MRUN.id, pickDate()); return (d==null||d>r.days) ? 1 : d; }
+function mrunPaint(){
+  var r=MOBILITY[MRUN.id], i=MRUN.i, n=r.moves.length, draft=mobDraft(MRUN.id, isoDay(pickDate())), R=$('run');
+  var card=$('rCard'); card.innerHTML=''; $('rExtra').innerHTML=''; $('rUp').innerHTML=''; $('rOf').textContent=''; $('rClock').textContent=''; $('rClock').className='rclock';
+  $('rTarget').className='rtarget'; $('rTarget').textContent='';
+  var pg=$('rProg'); pg.innerHTML=''; for(var k=0;k<n;k++) pg.appendChild(el('i', draft.done[k]?'d':(k===i?'c':'')));
+  $('rBack').disabled = i===0;
+  var L=$('rLeft'), Rt=$('rRight'); L.hidden=false; Rt.hidden=false;
+  if(i>=n){
+    R.className='run on done tall';
+    var got=r.moves.filter(function(_,k){ return draft.done[k]; }).length;
+    $('rKick').textContent=r.name+' · Day '+mrunDay()+' of '+r.days; $('rTitle').textContent='Done.'; $('rSub').textContent=got+' of '+n+' moves';
+    r.moves.forEach(function(m,k){ card.appendChild(runSumRow(m.n, draft.done[k]?'✓':'skipped')); });
+    if(r.thoughts && r.thoughts[1]) card.appendChild(el('div','how', '<br>'+esc(r.thoughts[1])));
+    L.textContent='List'; Rt.textContent='Log day '+mrunDay();
+    return;
+  }
+  var m=r.moves[i];
+  R.className='run on list';
+  $('rKick').textContent=r.name+' · Day '+mrunDay()+' · move '+(i+1)+' of '+n;
+  $('rTitle').textContent=m.n; $('rSub').textContent='';
+  $('rTarget').textContent=m.t; if(m.t.length>8) $('rTarget').classList.add('long'); else if(m.t.length<=3) $('rTarget').classList.add('huge');
+  if(i===0 && r.thoughts) card.appendChild(el('div','how', esc(r.thoughts[0])));
+  if(m.v){ var vr=el('div','vidrow'); vr.appendChild(vidLink(el('a','vid','Demo'), m.v, m.n)); card.appendChild(vr); }
+  var nx=r.moves[i+1], up=$('rUp');
+  up.appendChild(el('span',null, esc(nx ? 'Then: '+nx.n : 'Then: log the day'))); if(nx) up.appendChild(el('span',null,esc(nx.t)));
+  L.textContent='Skip'; Rt.textContent = i===n-1 ? 'Done ✓' : 'Done ✓';
+}
+function mrunMark(on){ var draft=mobDraft(MRUN.id, isoDay(pickDate())); if(on) draft.done[MRUN.i]=true; save(K.mobd, MD); }
 
 /* ==================================================================
    CARDIO LOG
